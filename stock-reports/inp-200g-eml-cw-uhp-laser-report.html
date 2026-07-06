@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InP 200G EML / CW-UHP 激光产能瓶颈股票筛选报告</title>
+  <style>
+    :root {
+      --ink: #142023;
+      --muted: #637178;
+      --line: #dce4e5;
+      --paper: #f7f5ef;
+      --panel: #ffffff;
+      --nav: #102326;
+      --nav-2: #18353a;
+      --blue: #1468c8;
+      --teal: #008c8c;
+      --green: #41854b;
+      --amber: #b46b09;
+      --red: #ba3b35;
+      --violet: #6b5bbd;
+      --shadow: 0 12px 32px rgba(12, 30, 34, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.62;
+    }
+
+    a { color: inherit; }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 28px 20px;
+      color: #eaf4f4;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0)),
+        var(--nav);
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand {
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255,255,255,.14);
+      margin-bottom: 20px;
+    }
+
+    .brand .kicker {
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #a8c9cc;
+    }
+
+    .brand h1 {
+      margin: 8px 0 8px;
+      font-size: 22px;
+      line-height: 1.12;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .brand .asof {
+      font-size: 13px;
+      color: #b9cfd1;
+    }
+
+    nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    nav a {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      align-items: center;
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #d7e9eb;
+      font-size: 14px;
+      transition: background .16s ease, color .16s ease;
+    }
+
+    nav a:hover {
+      background: rgba(255,255,255,.09);
+      color: #fff;
+    }
+
+    .nav-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #6ee7d8;
+      box-shadow: 0 0 0 4px rgba(110,231,216,.12);
+      justify-self: center;
+    }
+
+    .nav-dot.blue { background: #70b7ff; box-shadow: 0 0 0 4px rgba(112,183,255,.13); }
+    .nav-dot.amber { background: #f5bf5a; box-shadow: 0 0 0 4px rgba(245,191,90,.13); }
+    .nav-dot.green { background: #8de58d; box-shadow: 0 0 0 4px rgba(141,229,141,.13); }
+    .nav-dot.violet { background: #b6a6ff; box-shadow: 0 0 0 4px rgba(182,166,255,.14); }
+
+    .sidebar-note {
+      margin-top: 24px;
+      padding: 14px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      color: #c9dbdd;
+      font-size: 12px;
+    }
+
+    main {
+      min-width: 0;
+      padding: 38px min(5vw, 72px) 72px;
+    }
+
+    section {
+      max-width: 1220px;
+      margin: 0 auto 34px;
+      scroll-margin-top: 28px;
+    }
+
+    .hero {
+      max-width: 1220px;
+      margin: 0 auto 34px;
+      min-height: 420px;
+      display: grid;
+      align-items: end;
+      padding: 38px;
+      color: #fff;
+      background:
+        linear-gradient(90deg, rgba(11, 37, 42, .92), rgba(11, 37, 42, .64) 54%, rgba(11, 37, 42, .38)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 680'%3E%3Crect width='1400' height='680' fill='%230f2328'/%3E%3Cg opacity='.65'%3E%3Cpath d='M0 110h1400M0 240h1400M0 370h1400M0 500h1400' stroke='%234fb3c6' stroke-width='2' stroke-opacity='.26'/%3E%3Cpath d='M120 0v680M280 0v680M440 0v680M600 0v680M760 0v680M920 0v680M1080 0v680M1240 0v680' stroke='%23ffd166' stroke-width='2' stroke-opacity='.18'/%3E%3Cpath d='M78 112C265 150 348 228 470 246c144 22 213-62 359-31 151 32 240 156 493 114' fill='none' stroke='%236ee7d8' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M62 500c182-40 256-148 410-126 151 22 173 121 332 124 186 4 245-123 456-104' fill='none' stroke='%23f6c85f' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='330' cy='245' r='12' fill='%23fff'/%3E%3Ccircle cx='790' cy='314' r='12' fill='%23fff'/%3E%3Ccircle cx='1032' cy='438' r='12' fill='%23fff'/%3E%3C/g%3E%3Cg opacity='.28'%3E%3Crect x='870' y='88' width='410' height='190' rx='4' fill='%23ffffff'/%3E%3Crect x='900' y='122' width='350' height='16' fill='%230f2328'/%3E%3Crect x='900' y='162' width='280' height='16' fill='%230f2328'/%3E%3Crect x='900' y='202' width='315' height='16' fill='%230f2328'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero h2 {
+      max-width: 900px;
+      margin: 0;
+      font-size: clamp(36px, 5vw, 64px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 850px;
+      margin: 18px 0 0;
+      font-size: 18px;
+      color: #dceced;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 30px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.18);
+      color: #ecffff;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      max-width: 700px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 3px 14px rgba(20,32,35,.06);
+      overflow: hidden;
+    }
+
+    .panel.pad { padding: 20px; }
+
+    .metric {
+      display: grid;
+      gap: 8px;
+      padding: 20px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric .value {
+      font-size: 32px;
+      font-weight: 760;
+      line-height: 1;
+    }
+
+    .metric .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .verdict {
+      display: grid;
+      gap: 14px;
+      background: #fff;
+      border-left: 5px solid var(--teal);
+      padding: 22px;
+      border-radius: 8px;
+      box-shadow: 0 3px 14px rgba(20,32,35,.06);
+    }
+
+    .verdict strong { color: #0d5f5f; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .flow-item {
+      min-height: 132px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      position: relative;
+    }
+
+    .flow-item:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      width: 10px;
+      height: 2px;
+      background: var(--line);
+    }
+
+    .flow-item h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .flow-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      display: table;
+    }
+
+    th, td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #eef4f4;
+      color: #33464b;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .tier {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 760;
+    }
+
+    .tier.a { background: var(--green); }
+    .tier.b { background: var(--blue); }
+    .tier.c { background: var(--amber); }
+    .tier.d { background: var(--red); }
+
+    .role {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #eef4f4;
+      color: #33464b;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .scorebar {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      align-items: center;
+      gap: 10px;
+      min-width: 120px;
+    }
+
+    .scorebar span { font-weight: 720; }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e8eeee;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal), var(--blue));
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .company {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 360px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 3px 14px rgba(20,32,35,.06);
+    }
+
+    .company-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfc;
+    }
+
+    .company h3 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.15;
+    }
+
+    .ticker {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .company-body {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .company-body p { margin: 0; }
+
+    .evidence {
+      padding: 13px 14px;
+      border-radius: 8px;
+      background: #f5f8f8;
+      border: 1px solid #e4eded;
+      font-size: 13px;
+      color: #40555a;
+    }
+
+    .score-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-score {
+      padding: 12px;
+      background: #f8fbfb;
+      border: 1px solid #e4eded;
+      border-radius: 8px;
+    }
+
+    .mini-score .num {
+      font-size: 24px;
+      font-weight: 760;
+      line-height: 1;
+    }
+
+    .mini-score .name {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .company-foot {
+      padding: 16px 18px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfc;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chart-wrap {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+    }
+
+    .chart {
+      padding: 20px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 3px 14px rgba(20,32,35,.06);
+    }
+
+    .chart h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .hbar {
+      display: grid;
+      grid-template-columns: 118px 1fr 38px;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+
+    .hbar .track {
+      height: 14px;
+      background: #e8eeee;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hbar .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--teal);
+    }
+
+    .hbar.stock .fill { background: var(--blue); }
+
+    .matrix {
+      display: grid;
+      gap: 10px;
+    }
+
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 140px repeat(4, 1fr);
+      gap: 6px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .cell {
+      min-height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #f4f7f7;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .cell.hot { background: #dff1ea; color: #1e6d4d; border-color: #addfc8; }
+    .cell.mid { background: #e5eefb; color: #255da4; border-color: #c2d9fa; }
+    .cell.low { background: #fff4db; color: #8d5a05; border-color: #f2d899; }
+
+    .callout-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .callout {
+      padding: 14px 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+    }
+
+    .callout strong { display: block; margin-bottom: 4px; }
+    .callout p { margin: 0; color: var(--muted); }
+
+    .source-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .source-list a {
+      display: block;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #204d6f;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .source-list a:hover { border-color: #9abfdf; }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tagline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #eef4f4;
+      color: #385359;
+      font-size: 12px;
+    }
+
+    @media (max-width: 1060px) {
+      .layout { grid-template-columns: 1fr; }
+      aside {
+        position: relative;
+        height: auto;
+      }
+      nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid.cols-4, .grid.cols-3, .grid.cols-2, .cards, .chart-wrap, .flow {
+        grid-template-columns: 1fr;
+      }
+      .flow-item:not(:last-child)::after { display: none; }
+      main { padding: 24px 16px 48px; }
+      .hero { padding: 26px; min-height: 360px; }
+      .section-head { display: grid; }
+      table { display: block; overflow-x: auto; white-space: nowrap; }
+      th, td { white-space: normal; min-width: 120px; }
+      .matrix-row { grid-template-columns: 110px repeat(4, minmax(54px, 1fr)); }
+    }
+
+    @media print {
+      .layout { display: block; }
+      aside { display: none; }
+      main { padding: 0; }
+      .hero, .panel, .company, .chart { box-shadow: none; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <style>
+    .ai-portal-ribbon{position:sticky;top:0;z-index:9999;display:flex;justify-content:center;padding:8px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(20,32,29,.12);backdrop-filter:blur(12px)}
+    .ai-portal-ribbon a{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:8px;background:#167a68;color:#fff!important;text-decoration:none!important;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;box-shadow:0 8px 18px rgba(22,122,104,.18)}
+    .ai-portal-ribbon a:hover{transform:translateY(-1px)}
+  </style>
+  <div class="ai-portal-ribbon"><a href="../index.html">返回 AI 基建 8 个瓶颈研究首页</a></div>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <div class="kicker">Route Scarcity Screen</div>
+        <h1>InP 200G EML / CW-UHP 激光产能</h1>
+        <div class="asof">As of 2026-07-02</div>
+      </div>
+      <nav aria-label="报告导航">
+        <a href="#summary"><span class="nav-dot"></span><span>结论摘要</span></a>
+        <a href="#bottleneck"><span class="nav-dot blue"></span><span>瓶颈拆解</span></a>
+        <a href="#route-map"><span class="nav-dot green"></span><span>路线地图</span></a>
+        <a href="#ranking"><span class="nav-dot amber"></span><span>分层排名</span></a>
+        <a href="#charts"><span class="nav-dot violet"></span><span>图表视图</span></a>
+        <a href="#orders"><span class="nav-dot"></span><span>订单量产</span></a>
+        <a href="#companies"><span class="nav-dot blue"></span><span>公司卡片</span></a>
+        <a href="#risks"><span class="nav-dot amber"></span><span>风险与反证</span></a>
+        <a href="#sources"><span class="nav-dot green"></span><span>证据来源</span></a>
+      </nav>
+      <div class="sidebar-note">
+        本报告是瓶颈到股票的研究筛选，不构成买卖、仓位或时点建议。路线分数衡量“卡住路线的能力”，股票分数衡量“作为公开股票研究对象的清晰度”。
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero" id="top">
+        <div>
+          <div class="hero-meta">
+            <span class="pill">1.6T 可插拔</span>
+            <span class="pill">CPO / ELS</span>
+            <span class="pill">InP EML</span>
+            <span class="pill">CW/UHP 激光</span>
+          </div>
+          <h2>谁真正卡住 1.6T 与 CPO 的光链路扩产？</h2>
+          <p>先排路线，再排股票。短期 1.6T 可插拔更接近 200G/lane InP EML 和模块交付瓶颈；CPO 放量后，外置高功率 CW/UHP 激光、ELS 热控可靠性和 ASIC/硅光平台认证会变得更关键。</p>
+        </div>
+      </header>
+
+      <section id="summary">
+        <div class="section-head">
+          <h2>结论摘要</h2>
+          <p>本轮筛选把“路线稀缺性”和“股票可表达性”分开打分，避免把路线设定者、上游产能、模块交付商和主题代理混成一张表。</p>
+        </div>
+        <div class="verdict">
+          <div><strong>当前筛选结论：</strong>Lumentum 和 Coherent 是本轮最干净的美国上市瓶颈表达；NVIDIA/Broadcom 是路线设定与认证锚点；AOI/MACOM 是可研究的二线美股表达；中际旭创、新易盛、天孚通信是全球/A股补充而非美股主表达。</div>
+          <div class="tagline">
+            <span class="tag">A 级路线：LITE / COHR / NVDA / AVGO</span>
+            <span class="tag">A 级股票：LITE / COHR</span>
+            <span class="tag">订单线索最直接：AAOI</span>
+            <span class="tag">CPO 路线锚点：NVDA / AVGO</span>
+          </div>
+        </div>
+        <div class="grid cols-4" style="margin-top:16px">
+          <div class="panel metric">
+            <div class="label">路线第一候选</div>
+            <div class="value">LITE</div>
+            <div class="hint">InP EML + UHP/CW 激光产能最直接</div>
+          </div>
+          <div class="panel metric">
+            <div class="label">路线第二候选</div>
+            <div class="value">COHR</div>
+            <div class="hint">200G EML + 400mW CW + InP 平台</div>
+          </div>
+          <div class="panel metric">
+            <div class="label">直接订单样本</div>
+            <div class="value">$200M+</div>
+            <div class="hint">AOI 1.6T 量产订单披露</div>
+          </div>
+          <div class="panel metric">
+            <div class="label">关键变量</div>
+            <div class="value">EML → ELS</div>
+            <div class="hint">可插拔到 CPO 的瓶颈迁移</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="bottleneck">
+        <div class="section-head">
+          <h2>瓶颈拆解</h2>
+          <p>这不是一个单点瓶颈，而是 1.6T 可插拔和 CPO 两条路线的组合瓶颈。短期先看 EML，CPO 量产再看 ELS。</p>
+        </div>
+        <div class="flow">
+          <div class="flow-item">
+            <h3>AI 集群带宽</h3>
+            <p>GPU/交换机规模上升，800G 走向 1.6T，链路功耗、距离和可靠性压力增加。</p>
+          </div>
+          <div class="flow-item">
+            <h3>1.6T 可插拔</h3>
+            <p>主流实现依赖 8×200G/lane 光电转换，EML、DSP/PMD、模块装配同时受压。</p>
+          </div>
+          <div class="flow-item">
+            <h3>InP 200G EML</h3>
+            <p>外延、晶圆加工、封装和客户资格认证周期长，最像短期物理产能瓶颈。</p>
+          </div>
+          <div class="flow-item">
+            <h3>CPO / NPO</h3>
+            <p>光引擎贴近交换 ASIC，光源从模块内转向外置 ELS，瓶颈迁移到 CW/UHP 激光。</p>
+          </div>
+          <div class="flow-item">
+            <h3>ELS 可靠性</h3>
+            <p>高功率、热控、低噪声、可维护性和多供应商资格会决定 CPO 放量节奏。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="route-map">
+        <div class="section-head">
+          <h2>路线地图</h2>
+          <p>路线图里，客户/ASIC 厂定义方向，激光厂控制上游瓶颈，模块厂负责交付，PMD/驱动厂控制高速链路质量。</p>
+        </div>
+        <div class="panel pad">
+          <svg viewBox="0 0 1160 430" width="100%" height="auto" role="img" aria-label="路线稀缺地图">
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#60777c"></path>
+              </marker>
+            </defs>
+            <rect x="10" y="22" width="220" height="86" rx="8" fill="#e7f2ff" stroke="#bad7f8"></rect>
+            <text x="28" y="56" font-size="18" font-weight="700" fill="#173b61">路线设定 / 认证</text>
+            <text x="28" y="83" font-size="14" fill="#446477">NVIDIA · Broadcom</text>
+            <rect x="310" y="22" width="250" height="86" rx="8" fill="#e4f6ef" stroke="#bfe4d1"></rect>
+            <text x="328" y="56" font-size="18" font-weight="700" fill="#1e6147">InP EML / CW-UHP</text>
+            <text x="328" y="83" font-size="14" fill="#4a6b5e">Lumentum · Coherent</text>
+            <rect x="650" y="22" width="230" height="86" rx="8" fill="#fff2d4" stroke="#efd18c"></rect>
+            <text x="668" y="56" font-size="18" font-weight="700" fill="#80530a">PMD / Driver / DSP</text>
+            <text x="668" y="83" font-size="14" fill="#735f35">MACOM · Semtech · Broadcom</text>
+            <rect x="950" y="22" width="200" height="86" rx="8" fill="#f3eafe" stroke="#d7c2fb"></rect>
+            <text x="968" y="56" font-size="18" font-weight="700" fill="#563c96">模块 / 代工</text>
+            <text x="968" y="83" font-size="14" fill="#65517d">AOI · Innolight · FN</text>
+
+            <path d="M230 65 L310 65" stroke="#60777c" stroke-width="2.5" marker-end="url(#arrow)"></path>
+            <path d="M560 65 L650 65" stroke="#60777c" stroke-width="2.5" marker-end="url(#arrow)"></path>
+            <path d="M880 65 L950 65" stroke="#60777c" stroke-width="2.5" marker-end="url(#arrow)"></path>
+
+            <rect x="55" y="178" width="235" height="160" rx="8" fill="#fff" stroke="#dce4e5"></rect>
+            <text x="74" y="212" font-size="20" font-weight="700" fill="#142023">1.6T 可插拔路线</text>
+            <text x="74" y="246" font-size="14" fill="#637178">短期主卡点：</text>
+            <text x="74" y="272" font-size="15" font-weight="700" fill="#0d6b68">200G/lane InP EML</text>
+            <text x="74" y="302" font-size="14" fill="#637178">配套：DSP/PMD、模块装配、测试良率</text>
+
+            <rect x="465" y="178" width="235" height="160" rx="8" fill="#fff" stroke="#dce4e5"></rect>
+            <text x="484" y="212" font-size="20" font-weight="700" fill="#142023">CPO / NPO 路线</text>
+            <text x="484" y="246" font-size="14" fill="#637178">放量后主卡点：</text>
+            <text x="484" y="272" font-size="15" font-weight="700" fill="#0d6b68">CW/UHP ELS 光源</text>
+            <text x="484" y="302" font-size="14" fill="#637178">配套：热控、可靠性、现场可维护性</text>
+
+            <rect x="875" y="178" width="235" height="160" rx="8" fill="#fff" stroke="#dce4e5"></rect>
+            <text x="894" y="212" font-size="20" font-weight="700" fill="#142023">股票表达</text>
+            <text x="894" y="246" font-size="14" fill="#637178">最直接：</text>
+            <text x="894" y="272" font-size="15" font-weight="700" fill="#0d6b68">LITE / COHR</text>
+            <text x="894" y="302" font-size="14" fill="#637178">二线：AAOI / MTSI / AVGO / FN</text>
+
+            <path d="M172 178 C230 132 340 122 430 108" stroke="#008c8c" stroke-width="3" fill="none" marker-end="url(#arrow)"></path>
+            <path d="M582 178 C575 132 515 124 455 108" stroke="#008c8c" stroke-width="3" fill="none" marker-end="url(#arrow)"></path>
+            <path d="M992 178 C955 138 1000 120 1028 108" stroke="#6b5bbd" stroke-width="3" fill="none" marker-end="url(#arrow)"></path>
+          </svg>
+        </div>
+      </section>
+
+      <section id="ranking">
+        <div class="section-head">
+          <h2>分层排名</h2>
+          <p>A/B/C/D 是研究分层，不是交易评级。A 级路线可以不是 A 级股票；例如 NVIDIA 路线权力极强，但不是激光产能纯敞口。</p>
+        </div>
+        <div class="grid cols-2">
+          <div class="panel">
+            <table>
+              <thead>
+                <tr><th>路线</th><th>公司</th><th>角色</th><th>分数</th><th>一句话</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="tier a">A</span></td><td>Lumentum<br><span class="note">LITE</span></td><td><span class="role">capacity</span></td><td><div class="scorebar"><span>91</span><div class="bar-track"><div class="bar" style="width:91%"></div></div></div></td><td>最直接卡在 InP EML 和 UHP/CW 激光产能。</td></tr>
+                <tr><td><span class="tier a">A</span></td><td>Coherent<br><span class="note">COHR</span></td><td><span class="role">capacity</span></td><td><div class="scorebar"><span>89</span><div class="bar-track"><div class="bar" style="width:89%"></div></div></div></td><td>200G EML、400mW CW 和 InP 产品栈直接。</td></tr>
+                <tr><td><span class="tier a">A</span></td><td>NVIDIA<br><span class="note">NVDA</span></td><td><span class="role">gatekeeper</span></td><td><div class="scorebar"><span>88</span><div class="bar-track"><div class="bar" style="width:88%"></div></div></div></td><td>CPO/ELS 需求和资格认证锚点。</td></tr>
+                <tr><td><span class="tier a">A</span></td><td>Broadcom<br><span class="note">AVGO</span></td><td><span class="role">route setter</span></td><td><div class="scorebar"><span>86</span><div class="bar-track"><div class="bar" style="width:86%"></div></div></div></td><td>CPO 交换芯片路线设定者。</td></tr>
+                <tr><td><span class="tier b">B</span></td><td>AOI<br><span class="note">AAOI</span></td><td><span class="role">integration</span></td><td><div class="scorebar"><span>76</span><div class="bar-track"><div class="bar" style="width:76%"></div></div></div></td><td>1.6T 量产订单明确，卡在模块交付。</td></tr>
+                <tr><td><span class="tier b">B</span></td><td>MACOM<br><span class="note">MTSI</span></td><td><span class="role">PMD</span></td><td><div class="scorebar"><span>72</span><div class="bar-track"><div class="bar" style="width:72%"></div></div></div></td><td>200G/lane PMD/驱动配套卡点。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <table>
+              <thead>
+                <tr><th>股票</th><th>公司</th><th>市场</th><th>分数</th><th>一句话</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="tier a">A</span></td><td>Lumentum<br><span class="note">LITE</span></td><td>US</td><td><div class="scorebar"><span>86</span><div class="bar-track"><div class="bar" style="width:86%"></div></div></div></td><td>最干净的美国上市激光产能表达。</td></tr>
+                <tr><td><span class="tier a">A</span></td><td>Coherent<br><span class="note">COHR</span></td><td>US</td><td><div class="scorebar"><span>82</span><div class="bar-track"><div class="bar" style="width:82%"></div></div></div></td><td>InP/EML/CW 激光直接，收入传导可见。</td></tr>
+                <tr><td><span class="tier b">B</span></td><td>AOI<br><span class="note">AAOI</span></td><td>US</td><td><div class="scorebar"><span>71</span><div class="bar-track"><div class="bar" style="width:71%"></div></div></div></td><td>订单强，但执行和盈利风险高。</td></tr>
+                <tr><td><span class="tier b">B</span></td><td>MACOM<br><span class="note">MTSI</span></td><td>US</td><td><div class="scorebar"><span>70</span><div class="bar-track"><div class="bar" style="width:70%"></div></div></div></td><td>PMD/驱动表达清楚，订单证据不足。</td></tr>
+                <tr><td><span class="tier b">B</span></td><td>Broadcom<br><span class="note">AVGO</span></td><td>US</td><td><div class="scorebar"><span>69</span><div class="bar-track"><div class="bar" style="width:69%"></div></div></div></td><td>路线强，股票敞口稀释。</td></tr>
+                <tr><td><span class="tier b">B</span></td><td>Fabrinet<br><span class="note">FN</span></td><td>US</td><td><div class="scorebar"><span>63</span><div class="bar-track"><div class="bar" style="width:63%"></div></div></div></td><td>代工杠杆，路线控制较弱。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="charts">
+        <div class="section-head">
+          <h2>图表视图</h2>
+          <p>左侧显示路线稀缺分与股票可表达分的差异；右侧显示每家公司更贴近哪一层卡点。</p>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart">
+            <h3>路线分 vs 股票分</h3>
+            <div class="hbar"><span>Lumentum</span><div class="track"><div class="fill" style="width:91%"></div></div><b>91</b></div>
+            <div class="hbar stock"><span>Lumentum</span><div class="track"><div class="fill" style="width:86%"></div></div><b>86</b></div>
+            <div class="hbar"><span>Coherent</span><div class="track"><div class="fill" style="width:89%"></div></div><b>89</b></div>
+            <div class="hbar stock"><span>Coherent</span><div class="track"><div class="fill" style="width:82%"></div></div><b>82</b></div>
+            <div class="hbar"><span>NVIDIA</span><div class="track"><div class="fill" style="width:88%"></div></div><b>88</b></div>
+            <div class="hbar stock"><span>NVIDIA</span><div class="track"><div class="fill" style="width:50%"></div></div><b>50</b></div>
+            <div class="hbar"><span>Broadcom</span><div class="track"><div class="fill" style="width:86%"></div></div><b>86</b></div>
+            <div class="hbar stock"><span>Broadcom</span><div class="track"><div class="fill" style="width:69%"></div></div><b>69</b></div>
+            <div class="hbar"><span>AOI</span><div class="track"><div class="fill" style="width:76%"></div></div><b>76</b></div>
+            <div class="hbar stock"><span>AOI</span><div class="track"><div class="fill" style="width:71%"></div></div><b>71</b></div>
+            <p class="note">绿色为路线稀缺分，蓝色为股票可表达分。</p>
+          </div>
+          <div class="chart">
+            <h3>卡点层级矩阵</h3>
+            <div class="matrix">
+              <div class="matrix-row"><b>公司</b><b>路线</b><b>激光</b><b>PMD</b><b>模块</b></div>
+              <div class="matrix-row"><span>LITE</span><div class="cell mid">中</div><div class="cell hot">强</div><div class="cell low">弱</div><div class="cell mid">中</div></div>
+              <div class="matrix-row"><span>COHR</span><div class="cell mid">中</div><div class="cell hot">强</div><div class="cell low">弱</div><div class="cell mid">中</div></div>
+              <div class="matrix-row"><span>NVDA</span><div class="cell hot">强</div><div class="cell mid">中</div><div class="cell low">弱</div><div class="cell low">弱</div></div>
+              <div class="matrix-row"><span>AVGO</span><div class="cell hot">强</div><div class="cell low">弱</div><div class="cell mid">中</div><div class="cell low">弱</div></div>
+              <div class="matrix-row"><span>MTSI</span><div class="cell low">弱</div><div class="cell mid">中</div><div class="cell hot">强</div><div class="cell low">弱</div></div>
+              <div class="matrix-row"><span>AAOI</span><div class="cell low">弱</div><div class="cell mid">中</div><div class="cell low">弱</div><div class="cell hot">强</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="orders">
+        <div class="section-head">
+          <h2>订单与量产证据</h2>
+          <p>本表只列本轮可以落到公开资料的订单、容量、量产或产品路线证据。没有证据的地方明确标成缺口。</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>公司</th><th>证据类型</th><th>公开线索</th><th>与瓶颈关系</th><th>缺口</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Lumentum</td><td>NVIDIA 合作 / 产品发布 / 财报</td><td>NVIDIA 宣布 $2B 投资与产能/采购合作；OFC 2026 展示 1.6T/3.2T EML 技术；Q3 FY2026 组件收入大幅增长。</td><td>直接对应 InP EML 和 UHP/CW 激光产能。</td><td>单位产能、客户分配、EML 与 UHP 收入拆分。</td></tr>
+            <tr><td>Coherent</td><td>NVIDIA 合作 / 产品发布 / 财报</td><td>NVIDIA 宣布 $2B 合作；OFC 2026 明确 200G EML、400mW CW 激光；Q3 FY2026 收入与 datacenter 需求强。</td><td>直接对应 InP EML、CW 激光和 CPO/硅光光源。</td><td>产品收入拆分、客户分配、扩产节奏。</td></tr>
+            <tr><td>AOI</td><td>订单 / 产能</td><td>披露来自长期大型 hyperscale 客户的首个 1.6T 量产订单，金额超过 $200M；计划 800G/1.6T 月产能超过 50 万只。</td><td>对应模块交付、客户资格和高端光模块产能。</td><td>客户名、验收、毛利率、交付进度。</td></tr>
+            <tr><td>MACOM</td><td>产品路线</td><td>OFC 2026 展示 200G/lane 生态，支持 1.6T 链路。</td><td>对应 PMD/驱动/高速模拟配套瓶颈。</td><td>1.6T 客户 design-win 和收入拆分。</td></tr>
+            <tr><td>中际旭创 / 新易盛</td><td>交易所披露 / 产品矩阵</td><td>公开记录指向 800G/1.6T 高端光模块、海外产能、LPO/LRO/NPO/CPO 产品形态。</td><td>对应模块交付和全球供应链产能。</td><td>客户订单细节、上游激光成本传导。</td></tr>
+            <tr><td>天孚通信</td><td>交易所披露 / 产品路线</td><td>公开记录指向 1.6T 光引擎、CPO ELS/FAU 等产品进展。</td><td>对应 CPO ELS 光器件和精密耦合封装。</td><td>客户、量产规模、收入占比。</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="companies">
+        <div class="section-head">
+          <h2>公司卡片</h2>
+          <p>每张卡片只回答四个问题：它卡住哪里、证据是什么、股票表达是否干净、什么情况会降级。</p>
+        </div>
+        <div class="cards">
+          <article class="company">
+            <div class="company-head"><div><h3>Lumentum</h3><div class="ticker">LITE · US · A/A</div></div><span class="tier a">A</span></div>
+            <div class="company-body">
+              <p><b>卡住的环节：</b>InP EML 激光芯片、UHP/SHP CW 激光、NVIDIA 产能访问权。</p>
+              <div class="score-pair"><div class="mini-score"><div class="num">91</div><div class="name">路线分</div></div><div class="mini-score"><div class="num">86</div><div class="name">股票分</div></div></div>
+              <div class="evidence">最强证据：NVIDIA $2B 投资/采购合作；OFC 2026 1.6T/3.2T EML 和激光技术；Q3 FY2026 组件收入增长。</div>
+            </div>
+            <div class="company-foot">降级条件：NVIDIA 资格或采购节奏弱化，EML/CW 激光毛利无法兑现，Coherent 等扩产快速削弱稀缺性。</div>
+          </article>
+          <article class="company">
+            <div class="company-head"><div><h3>Coherent</h3><div class="ticker">COHR · US · A/A</div></div><span class="tier a">A</span></div>
+            <div class="company-body">
+              <p><b>卡住的环节：</b>200G EML、400mW CW 激光、InP 产品栈和 CPO/硅光光源。</p>
+              <div class="score-pair"><div class="mini-score"><div class="num">89</div><div class="name">路线分</div></div><div class="mini-score"><div class="num">82</div><div class="name">股票分</div></div></div>
+              <div class="evidence">最强证据：NVIDIA $2B 合作；OFC 2026 直接点名 200G EML 和 400mW CW 激光；Q3 FY2026 datacenter/communications 需求。</div>
+            </div>
+            <div class="company-foot">降级条件：产能扩张超前导致价格/毛利压力，CPO 放量延迟，产品收入拆分不足以支撑纯度。</div>
+          </article>
+          <article class="company">
+            <div class="company-head"><div><h3>NVIDIA</h3><div class="ticker">NVDA · US · A/C</div></div><span class="tier a">A</span></div>
+            <div class="company-body">
+              <p><b>卡住的环节：</b>CPO/ELS 架构、供应商资格、AI 集群需求和产能访问权。</p>
+              <div class="score-pair"><div class="mini-score"><div class="num">88</div><div class="name">路线分</div></div><div class="mini-score"><div class="num">50</div><div class="name">股票分</div></div></div>
+              <div class="evidence">最强证据：Spectrum-X/Quantum-X Photonics 的 CPO/ELS 架构；对 Lumentum/Coherent 的采购与产能合作。</div>
+            </div>
+            <div class="company-foot">它是需求和认证锚点，不是激光产能股票。适合作为验证路线的证据锚。</div>
+          </article>
+          <article class="company">
+            <div class="company-head"><div><h3>Broadcom</h3><div class="ticker">AVGO · US · A/B</div></div><span class="tier a">A</span></div>
+            <div class="company-body">
+              <p><b>卡住的环节：</b>交换 ASIC、CPO 光引擎路线、200G/400G per-lane 网络演进。</p>
+              <div class="score-pair"><div class="mini-score"><div class="num">86</div><div class="name">路线分</div></div><div class="mini-score"><div class="num">69</div><div class="name">股票分</div></div></div>
+              <div class="evidence">最强证据：Davisson/Tomahawk 6 CPO 交换芯片路线，决定 CPO 是否替代部分可插拔需求。</div>
+            </div>
+            <div class="company-foot">降级条件：CPO 商业化滞后，或客户 ASIC 路线绕开 Broadcom 的公开产品周期。</div>
+          </article>
+          <article class="company">
+            <div class="company-head"><div><h3>Applied Optoelectronics</h3><div class="ticker">AAOI · US · B/B</div></div><span class="tier b">B</span></div>
+            <div class="company-body">
+              <p><b>卡住的环节：</b>1.6T 模块交付、客户认证、产能扩张。</p>
+              <div class="score-pair"><div class="mini-score"><div class="num">76</div><div class="name">路线分</div></div><div class="mini-score"><div class="num">71</div><div class="name">股票分</div></div></div>
+              <div class="evidence">最强证据：首个 1.6T 量产订单超过 $200M，计划 800G/1.6T 月产能超过 50 万只。</div>
+            </div>
+            <div class="company-foot">降级条件：订单延迟、客户验收失败、毛利率无法覆盖扩产和上游激光成本。</div>
+          </article>
+          <article class="company">
+            <div class="company-head"><div><h3>MACOM</h3><div class="ticker">MTSI · US · B/B</div></div><span class="tier b">B</span></div>
+            <div class="company-body">
+              <p><b>卡住的环节：</b>200G/lane PMD、EML driver、TIA/CDR/高速模拟链路。</p>
+              <div class="score-pair"><div class="mini-score"><div class="num">72</div><div class="name">路线分</div></div><div class="mini-score"><div class="num">70</div><div class="name">股票分</div></div></div>
+              <div class="evidence">最强证据：OFC 2026 展示 200G/lane 生态，直接支持 1.6T 链路。</div>
+            </div>
+            <div class="company-foot">降级条件：1.6T 模块选择竞争 PMD/驱动方案，或缺少客户 design-win 证据。</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="risks">
+        <div class="section-head">
+          <h2>风险与反证</h2>
+          <p>好的瓶颈筛选必须知道如何被证伪。下面这些变量会让排名明显变化。</p>
+        </div>
+        <div class="grid cols-3">
+          <div class="callout">
+            <strong>路线替代风险</strong>
+            <p>如果 1.6T 更快转向硅光 + CW 激光，EML 的稀缺性会下降，CW/UHP 和 ELS 封装权重上升。</p>
+          </div>
+          <div class="callout">
+            <strong>CPO 时间风险</strong>
+            <p>若 NVIDIA/Broadcom CPO 大规模部署晚于预期，ELS/FAU 供应商只能作为远期研究节点。</p>
+          </div>
+          <div class="callout">
+            <strong>扩产削弱稀缺</strong>
+            <p>Lumentum/Coherent 扩产若快于需求，路线分仍高，但股票分要看毛利率和订单锁定质量。</p>
+          </div>
+          <div class="callout">
+            <strong>模块价格压力</strong>
+            <p>AOI、Innolight、Eoptolink 的订单增长可能被上游激光/DSP 成本和客户压价吞噬。</p>
+          </div>
+          <div class="callout">
+            <strong>披露颗粒度不足</strong>
+            <p>A股与模块代工类公司常缺少客户、产品、收入拆分，需要后续公告和电话会交叉验证。</p>
+          </div>
+          <div class="callout">
+            <strong>估值预期已高</strong>
+            <p>多只股票已经反映 AI 光链路预期，估值只作为风险校准，不作为买卖判断。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sources">
+        <div class="section-head">
+          <h2>证据来源</h2>
+          <p>优先使用公司公告、IR、财报、产品发布和交易所披露；社媒和市场传闻未作为评分证据。</p>
+        </div>
+        <div class="source-list">
+          <a href="https://investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-Demonstrates-Industry-Leading-Technologies-and-Products-for-Scale-Out-Scale-Up-and-Scale-Across-AI-Infrastructure-at-OFC-2026/default.aspx">Lumentum OFC 2026 AI infrastructure product release</a>
+          <a href="https://investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-Announces-Third-Quarter-of-Fiscal-Year-2026-Financial-Results/default.aspx">Lumentum Q3 FY2026 financial results</a>
+          <a href="https://nvidianews.nvidia.com/news/nvidia-announces-strategic-partnership-with-lumentum-to-develop-state-of-the-art-optics-technology">NVIDIA and Lumentum strategic partnership</a>
+          <a href="https://nvidianews.nvidia.com/news/nvidia-and-coherent-announce-strategic-partnership-to-develop-optics-technology-to-scale-next-generation-data-center-architecture">NVIDIA and Coherent strategic partnership</a>
+          <a href="https://www.coherent.com/news/press-releases/coherent-demonstrates-inp-technology-innovation">Coherent OFC 2026 InP / 200G EML / 400mW CW laser release</a>
+          <a href="https://www.coherent.com/news/press-releases/third-quarter-fiscal-year-2026-results">Coherent Q3 FY2026 financial results</a>
+          <a href="https://www.broadcom.com/company/news/product-releases/63626">Broadcom Davisson / Tomahawk 6 CPO release</a>
+          <a href="https://developer.nvidia.com/blog/how-industry-collaboration-fosters-nvidia-co-packaged-optics/">NVIDIA CPO / ELS technical overview</a>
+          <a href="https://www.macom.com/updates/news/2026/macom-to-showcase-innovative-connectivity-solutions-at-ofc-2026">MACOM OFC 2026 200G per-lane connectivity release</a>
+          <a href="https://www.semtech.com/company/press/semtech-and-broadcom-demonstrate-industrys-first-200g-lane-electrical-to-optical-link-at-ofc-2023">Semtech and Broadcom 200G/lane link demonstration</a>
+          <a href="https://investors.ao-inc.com/news-releases/news-release-details/aoi-receives-first-volume-order-16t-data-center-transceivers">AOI first volume order for 1.6T data-center transceivers</a>
+          <a href="https://www.globenewswire.com/news-release/2026/05/04/3287159/0/en/fabrinet-announces-third-quarter-fiscal-year-2026-financial-results.html">Fabrinet Q3 FY2026 financial results</a>
+          <a href="https://static.cninfo.com.cn/">CNINFO filings for Zhongji Innolight, Eoptolink and TFC</a>
+        </div>
+        <p class="note" style="margin-top:16px">本地研究记录：`research/inp-200g-eml-cw-uhp-laser-stock-screen-2026-07-02/index.md`，机器可读图谱：`candidate-map.json`。</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

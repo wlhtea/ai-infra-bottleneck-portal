@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HBM Stack Bonding / Underfill / Warpage / Hybrid Bonding Route Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: oklch(24% 0.026 248);
+      --muted: oklch(45% 0.026 245);
+      --faint: oklch(63% 0.021 245);
+      --paper: oklch(97% 0.015 82);
+      --panel: oklch(99% 0.011 82);
+      --line: oklch(86% 0.018 82);
+      --teal: oklch(57% 0.118 184);
+      --green: oklch(58% 0.128 142);
+      --amber: oklch(72% 0.151 78);
+      --red: oklch(58% 0.156 31);
+      --blue: oklch(55% 0.117 252);
+      --violet: oklch(54% 0.108 305);
+      --shadow: 0 20px 55px color-mix(in oklch, var(--ink), transparent 88%);
+      --radius: 8px;
+      --nav: 278px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, color-mix(in oklch, var(--amber), transparent 92%) 0 1px, transparent 1px 100%),
+        linear-gradient(180deg, color-mix(in oklch, var(--teal), transparent 94%) 0 1px, transparent 1px 100%),
+        var(--paper);
+      background-size: 40px 40px;
+      font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; }
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: var(--nav) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: color-mix(in oklch, var(--paper), white 54%);
+      overflow: auto;
+    }
+
+    .brand {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(135deg, var(--teal), var(--green));
+      border: 1px solid color-mix(in oklch, var(--teal), black 16%);
+      border-radius: 8px;
+      box-shadow: 0 8px 18px color-mix(in oklch, var(--teal), transparent 74%);
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 21px;
+      line-height: 1.14;
+      letter-spacing: 0;
+    }
+
+    .brand small {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .nav-group {
+      display: grid;
+      gap: 4px;
+      margin: 20px 0;
+    }
+
+    .nav-label {
+      color: var(--faint);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin: 8px 0 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible {
+      color: var(--ink);
+      background: color-mix(in oklch, var(--teal), transparent 88%);
+      outline: none;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    .dot.amber { background: var(--amber); }
+    .dot.green { background: var(--green); }
+    .dot.blue { background: var(--blue); }
+    .dot.red { background: var(--red); }
+    .dot.violet { background: var(--violet); }
+
+    main {
+      padding: 48px clamp(22px, 4vw, 64px) 72px;
+      max-width: 1460px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    section {
+      scroll-margin-top: 28px;
+      margin: 0 0 54px;
+      min-width: 0;
+    }
+
+    .hero {
+      min-height: 410px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr);
+      align-items: end;
+      gap: clamp(24px, 4vw, 56px);
+      padding-bottom: 34px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 10px;
+      border: 1px solid color-mix(in oklch, var(--teal), transparent 58%);
+      border-radius: 999px;
+      color: color-mix(in oklch, var(--teal), black 18%);
+      background: color-mix(in oklch, var(--teal), white 88%);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hero h2 {
+      margin: 22px 0 16px;
+      max-width: 900px;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: clamp(42px, 6vw, 78px);
+      line-height: .98;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.75;
+      margin: 0;
+    }
+
+    .hero-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in oklch, var(--panel), var(--amber) 4%);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .verdict {
+      display: grid;
+      gap: 16px;
+    }
+
+    .verdict-line {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .verdict-line:last-child { border-bottom: none; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      color: white;
+      background: var(--green);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .badge.b { background: var(--blue); }
+    .badge.c { background: var(--amber); color: color-mix(in oklch, var(--ink), black 10%); }
+    .badge.d { background: var(--red); }
+    .verdict strong { display: block; font-size: 15px; }
+    .verdict span { color: var(--muted); font-size: 13px; line-height: 1.35; }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 34px;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      margin: 9px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 840px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: color-mix(in oklch, var(--panel), white 36%);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in oklch, var(--panel), white 42%);
+      padding: 18px;
+      box-shadow: 0 8px 22px color-mix(in oklch, var(--ink), transparent 94%);
+      min-width: 0;
+    }
+
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+      line-height: 1.62;
+      font-size: 14px;
+    }
+
+    .card p { margin: 0; }
+    .card ul { padding-left: 18px; margin: 10px 0 0; }
+    .metric {
+      display: grid;
+      gap: 7px;
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: baseline;
+    }
+
+    .metric-top strong { font-size: 14px; }
+    .metric-top span { color: var(--muted); font-size: 13px; }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: color-mix(in oklch, var(--ink), transparent 90%);
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: var(--w, 50%);
+      background: linear-gradient(90deg, var(--teal), var(--green));
+      border-radius: inherit;
+    }
+
+    .fill.stock { background: linear-gradient(90deg, var(--blue), var(--violet)); }
+    .fill.warn { background: linear-gradient(90deg, var(--amber), var(--red)); }
+
+    .route-map {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      overflow: hidden;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .route-map svg {
+      width: 100%;
+      display: block;
+      min-height: 420px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 940px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: color-mix(in oklch, var(--panel), var(--amber) 5%);
+      color: color-mix(in oklch, var(--ink), black 8%);
+      font-size: 12px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      z-index: 1;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    td.reason { color: var(--muted); max-width: 360px; }
+
+    .company {
+      display: grid;
+      gap: 14px;
+      padding: 20px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .company:first-child { border-top: none; }
+
+    .company-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .company-title {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .company-title h4 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .ticker {
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: .04em;
+      font-size: 13px;
+    }
+
+    .company-body {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+
+    .fact-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .fact {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed color-mix(in oklch, var(--line), transparent 12%);
+    }
+
+    .fact:last-child { border-bottom: none; }
+    .fact b {
+      color: color-mix(in oklch, var(--ink), black 8%);
+      font-size: 13px;
+    }
+    .fact span {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 14px;
+      padding-left: 20px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 3px;
+      bottom: 3px;
+      width: 2px;
+      background: linear-gradient(var(--teal), var(--amber), var(--violet));
+    }
+
+    .event {
+      position: relative;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .event::before {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 19px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--teal);
+      border: 2px solid var(--paper);
+    }
+
+    .event time {
+      color: color-mix(in oklch, var(--teal), black 16%);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .event h4 {
+      margin: 5px 0 5px;
+      font-size: 17px;
+    }
+
+    .event p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.58;
+      font-size: 14px;
+    }
+
+    .source-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .source {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .source:last-child { border-bottom: none; }
+    .source code {
+      color: color-mix(in oklch, var(--teal), black 14%);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .source a {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .source p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      line-height: 1.48;
+      font-size: 13px;
+    }
+
+    .note {
+      padding: 14px 16px;
+      border-left: 4px solid var(--amber);
+      background: color-mix(in oklch, var(--amber), white 82%);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      color: color-mix(in oklch, var(--ink), black 6%);
+      line-height: 1.62;
+    }
+
+    .footer {
+      margin-top: 52px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .desktop-only { display: block; }
+
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .nav-group { display: flex; flex-wrap: wrap; gap: 8px; }
+      .nav-label { width: 100%; }
+      .hero,
+      .grid.cols-2,
+      .grid.cols-3,
+      .grid.cols-4,
+      .company-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      main { padding: 28px 16px 56px; }
+      .hero { min-height: auto; }
+      .section-head { grid-template-columns: 1fr; }
+      .company-head { grid-template-columns: 1fr; }
+      .fact,
+      .source { grid-template-columns: 1fr; gap: 4px; }
+      .hero-panel { padding: 16px; }
+      .route-map { overflow-x: auto; }
+      .route-map svg { width: 860px; min-width: 860px; }
+      .table-wrap { max-width: calc(100vw - 32px); }
+      .desktop-only { display: none; }
+    }
+
+    @media print {
+      body { background: white; }
+      .layout { display: block; }
+      .sidebar { display: none; }
+      main { max-width: none; padding: 0; }
+      section { break-inside: avoid; }
+      .card, .table-wrap, .event, .hero-panel { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <style>
+    .ai-portal-ribbon{position:sticky;top:0;z-index:9999;display:flex;justify-content:center;padding:8px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(20,32,29,.12);backdrop-filter:blur(12px)}
+    .ai-portal-ribbon a{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:8px;background:#167a68;color:#fff!important;text-decoration:none!important;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;box-shadow:0 8px 18px rgba(22,122,104,.18)}
+    .ai-portal-ribbon a:hover{transform:translateY(-1px)}
+  </style>
+  <div class="ai-portal-ribbon"><a href="../index.html">返回 AI 基建 8 个瓶颈研究首页</a></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">HBM</div>
+        <h1>Stack Bonding 路线稀缺报告</h1>
+        <small>截至 2026-07-02。研究用途，不构成买卖建议。</small>
+      </div>
+      <nav aria-label="报告导航">
+        <div class="nav-group">
+          <div class="nav-label">核心</div>
+          <a class="nav-link" href="#summary"><span class="dot"></span>结论与框架</a>
+          <a class="nav-link" href="#bottleneck"><span class="dot amber"></span>瓶颈机制</a>
+          <a class="nav-link" href="#route-map"><span class="dot green"></span>路线图</a>
+          <a class="nav-link" href="#rankings"><span class="dot blue"></span>排名与图表</a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">公司</div>
+          <a class="nav-link" href="#route-setters"><span class="dot"></span>路线制定者</a>
+          <a class="nav-link" href="#equipment"><span class="dot amber"></span>设备/材料/测试</a>
+          <a class="nav-link" href="#stocks"><span class="dot blue"></span>美股表达</a>
+          <a class="nav-link" href="#proxy"><span class="dot violet"></span>代理与降级</a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">证据</div>
+          <a class="nav-link" href="#timeline"><span class="dot green"></span>订单与量产</a>
+          <a class="nav-link" href="#sources"><span class="dot red"></span>来源索引</a>
+          <a class="nav-link" href="#gaps"><span class="dot amber"></span>缺口与下一步</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main>
+      <section class="hero" id="summary">
+        <div>
+          <span class="eyebrow">Route-scarcity first / US-listed first</span>
+          <h2>HBM 扩产真正难的不是“有需求”，而是把每一层堆叠做成可量产的良率系统。</h2>
+          <p>本报告把 HBM stack bonding、underfill、thermal-warpage、hybrid bonding route 拆成路线制定、关键设备、材料、测试和集成平台五类卡点。结论是：路线权力集中在存储厂和少数非美设备/材料节点；美股里更好的表达是 MU、CAMT、TER、FORM，而不是所有 advanced packaging 概念股。</p>
+        </div>
+        <div class="hero-panel">
+          <div class="verdict">
+            <div class="verdict-line">
+              <span class="badge">A</span>
+              <div><strong>最高路线稀缺</strong><span>SK hynix、Samsung、Micron 控制 HBM bonding / material / qualification route。</span></div>
+              <b>路线权</b>
+            </div>
+            <div class="verdict-line">
+              <span class="badge b">B</span>
+              <div><strong>美股优先研究</strong><span>MU 是最直的 HBM stock expression；CAMT/TER/FORM 更像良率与测试卡点。</span></div>
+              <b>股票池</b>
+            </div>
+            <div class="verdict-line">
+              <span class="badge c">C</span>
+              <div><strong>Hybrid bonding 不能过早兑现</strong><span>HBM4 仍延续 microbump/TCB/MR-MUF 量产路线，hybrid 更像 HBM4E/HBM5 期权。</span></div>
+              <b>时间差</b>
+            </div>
+            <div class="verdict-line">
+              <span class="badge d">D</span>
+              <div><strong>主要降级项</strong><span>多数设备/材料公司缺客户名、订单量、HBM revenue purity 或量产节奏证明。</span></div>
+              <b>证据缺口</b>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="bottleneck">
+        <div class="section-head">
+          <div>
+            <h3>瓶颈机制</h3>
+            <p>HBM 是“高价值堆栈”。一个坏 die、一个 void、一次翘曲或一次 test miss，都可能让整个 stack 或后续 CoWoS/2.5D 模块报废。所以路线稀缺不只在存储产能，也在 bonding recipe、underfill/TIM、warpage control、KGD/KGS test 和后段集成。</p>
+          </div>
+          <div class="pill-row">
+            <span class="pill">MR-MUF</span>
+            <span class="pill">TC-NCF</span>
+            <span class="pill">TCB</span>
+            <span class="pill">Hybrid bonding</span>
+            <span class="pill">KGD / KGS</span>
+          </div>
+        </div>
+        <div class="grid cols-4">
+          <article class="card">
+            <h4>1. Stack bonding</h4>
+            <p>当前 HBM3E/HBM4 量产仍主要围绕 microbump、thermo-compression bonding、MR-MUF、TC-NCF 等路线。它决定 stack 高度、热阻、压力、throughput 和良率。</p>
+          </article>
+          <article class="card">
+            <h4>2. Underfill / TIM</h4>
+            <p>underfill、NCF、TIM 和封装树脂要同时解决 void、CTE mismatch、热路径、机械可靠性。材料不是“耗材”，而是 route qualification 的一部分。</p>
+          </article>
+          <article class="card">
+            <h4>3. Warpage / metrology</h4>
+            <p>die 越薄、stack 越高，bow、warp、TSV/TTV、micro-bump coplanarity 和 subsurface defect 越重要。这里会把设备商推向 yield gate。</p>
+          </article>
+          <article class="card">
+            <h4>4. Hybrid bonding</h4>
+            <p>hybrid copper bonding 对 HBM4E/HBM5 更关键，但 HBM4 量产没有立刻切换。它是方向正确但兑现节奏不确定的路线期权。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="route-map">
+        <div class="section-head">
+          <div>
+            <h3>路线图</h3>
+            <p>从“谁能定义路线”到“谁能让路线量产”，卡点按角色展开。左侧的存储厂决定 bonding/material/test recipe；中间的设备材料决定能不能稳定爬坡；右侧的 CoWoS/OSAT 决定成品 AI 模块交付。</p>
+          </div>
+        </div>
+        <div class="route-map" role="img" aria-label="HBM route scarcity map">
+          <svg viewBox="0 0 1180 460" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+                <path d="M0,0 L10,4 L0,8 Z" fill="oklch(52% 0.04 245)"/>
+              </marker>
+              <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="oklch(24% 0.026 248)" flood-opacity=".12"/>
+              </filter>
+            </defs>
+            <rect width="1180" height="460" fill="oklch(99% 0.011 82)"/>
+            <g font-family="Avenir Next, Segoe UI, sans-serif" letter-spacing="0">
+              <text x="44" y="44" font-size="18" font-weight="800" fill="oklch(24% 0.026 248)">HBM stack route: 量产良率链</text>
+              <text x="44" y="70" font-size="13" fill="oklch(45% 0.026 245)">路线制定、设备材料、测试和系统集成不是同一个股票池。</text>
+
+              <g filter="url(#soft)">
+                <rect x="44" y="118" width="190" height="92" rx="8" fill="oklch(94% 0.045 184)" stroke="oklch(75% 0.05 184)"/>
+                <text x="64" y="148" font-size="15" font-weight="800" fill="oklch(24% 0.026 248)">路线制定者</text>
+                <text x="64" y="174" font-size="13" fill="oklch(38% 0.03 245)">SK hynix / Samsung</text>
+                <text x="64" y="193" font-size="13" fill="oklch(38% 0.03 245)">Micron</text>
+
+                <rect x="308" y="96" width="196" height="92" rx="8" fill="oklch(96% 0.05 78)" stroke="oklch(82% 0.09 78)"/>
+                <text x="328" y="126" font-size="15" font-weight="800" fill="oklch(24% 0.026 248)">Stack bonding</text>
+                <text x="328" y="152" font-size="13" fill="oklch(38% 0.03 245)">TCB / MR-MUF / TC-NCF</text>
+                <text x="328" y="171" font-size="13" fill="oklch(38% 0.03 245)">ASMPT / Hanmi / KLIC</text>
+
+                <rect x="308" y="236" width="196" height="92" rx="8" fill="oklch(95% 0.044 142)" stroke="oklch(77% 0.07 142)"/>
+                <text x="328" y="266" font-size="15" font-weight="800" fill="oklch(24% 0.026 248)">Underfill / TIM</text>
+                <text x="328" y="292" font-size="13" fill="oklch(38% 0.03 245)">NCF / TIM / LCMUF</text>
+                <text x="328" y="311" font-size="13" fill="oklch(38% 0.03 245)">Resonac / NAMICS</text>
+
+                <rect x="586" y="96" width="196" height="92" rx="8" fill="oklch(95% 0.042 252)" stroke="oklch(76% 0.065 252)"/>
+                <text x="606" y="126" font-size="15" font-weight="800" fill="oklch(24% 0.026 248)">KGD / KGS test</text>
+                <text x="606" y="152" font-size="13" fill="oklch(38% 0.03 245)">tester / probe card</text>
+                <text x="606" y="171" font-size="13" fill="oklch(38% 0.03 245)">TER / FORM</text>
+
+                <rect x="586" y="236" width="196" height="92" rx="8" fill="oklch(96% 0.041 305)" stroke="oklch(78% 0.07 305)"/>
+                <text x="606" y="266" font-size="15" font-weight="800" fill="oklch(24% 0.026 248)">Warpage / metrology</text>
+                <text x="606" y="292" font-size="13" fill="oklch(38% 0.03 245)">warp/bow / TSV / TTV</text>
+                <text x="606" y="311" font-size="13" fill="oklch(38% 0.03 245)">CAMT / ONTO / KLAC</text>
+
+                <rect x="868" y="118" width="218" height="92" rx="8" fill="oklch(96% 0.035 31)" stroke="oklch(80% 0.07 31)"/>
+                <text x="888" y="148" font-size="15" font-weight="800" fill="oklch(24% 0.026 248)">2.5D / CoWoS integration</text>
+                <text x="888" y="174" font-size="13" fill="oklch(38% 0.03 245)">logic + HBM finished module</text>
+                <text x="888" y="193" font-size="13" fill="oklch(38% 0.03 245)">TSMC / ASE / AMKR</text>
+
+                <rect x="868" y="282" width="218" height="70" rx="8" fill="oklch(98% 0.024 82)" stroke="oklch(82% 0.04 82)" stroke-dasharray="6 6"/>
+                <text x="888" y="311" font-size="15" font-weight="800" fill="oklch(24% 0.026 248)">Hybrid bonding watch</text>
+                <text x="888" y="336" font-size="13" fill="oklch(38% 0.03 245)">BESI / EVG / AMAT / ADEA</text>
+              </g>
+
+              <path d="M234 164 C262 164 280 142 308 142" stroke="oklch(52% 0.04 245)" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+              <path d="M234 164 C270 210 275 282 308 282" stroke="oklch(52% 0.04 245)" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+              <path d="M504 142 C536 142 552 142 586 142" stroke="oklch(52% 0.04 245)" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+              <path d="M504 282 C540 282 552 282 586 282" stroke="oklch(52% 0.04 245)" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+              <path d="M782 142 C820 142 838 164 868 164" stroke="oklch(52% 0.04 245)" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+              <path d="M782 282 C824 254 836 196 868 178" stroke="oklch(52% 0.04 245)" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+              <path d="M504 142 C640 62 780 62 930 282" stroke="oklch(58% 0.09 78)" stroke-width="2" fill="none" stroke-dasharray="7 7" marker-end="url(#arrow)"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section id="rankings">
+        <div class="section-head">
+          <div>
+            <h3>双轴排名</h3>
+            <p>路线稀缺分数回答“谁能定义、卡住、验证或绕开 bottleneck”；股票分数回答“这个节点能不能被公开股票干净表达”。两者必须分开。</p>
+          </div>
+        </div>
+        <div class="grid cols-2">
+          <div class="card">
+            <h4>路线稀缺评分</h4>
+            <div class="metric"><div class="metric-top"><strong>SK hynix</strong><span>96 / A</span></div><div class="bar"><div class="fill" style="--w:96%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>Samsung</strong><span>89 / A</span></div><div class="bar"><div class="fill" style="--w:89%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>Micron</strong><span>82 / A</span></div><div class="bar"><div class="fill" style="--w:82%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>TSMC</strong><span>79 / B</span></div><div class="bar"><div class="fill" style="--w:79%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>ASMPT</strong><span>78 / B</span></div><div class="bar"><div class="fill" style="--w:78%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>CAMT</strong><span>70 / B</span></div><div class="bar"><div class="fill" style="--w:70%"></div></div></div>
+          </div>
+          <div class="card">
+            <h4>美股/ADR 表达评分</h4>
+            <div class="metric"><div class="metric-top"><strong>MU</strong><span>76 / B</span></div><div class="bar"><div class="fill stock" style="--w:76%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>CAMT</strong><span>70 / B</span></div><div class="bar"><div class="fill stock" style="--w:70%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>TER</strong><span>65 / B</span></div><div class="bar"><div class="fill stock" style="--w:65%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>FORM</strong><span>63 / B</span></div><div class="bar"><div class="fill stock" style="--w:63%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>ONTO</strong><span>58 / C</span></div><div class="bar"><div class="fill stock" style="--w:58%"></div></div></div>
+            <div class="metric"><div class="metric-top"><strong>TSM</strong><span>55 / C</span></div><div class="bar"><div class="fill stock" style="--w:55%"></div></div></div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:16px">
+          <table>
+            <thead>
+              <tr>
+                <th>股票/公司</th>
+                <th>路线角色</th>
+                <th>Route tier</th>
+                <th>Stock tier</th>
+                <th>做的内容</th>
+                <th>订单/量产证据</th>
+                <th>主要缺口</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>MU</strong><br>Micron</td><td>route_setter</td><td>A / 82</td><td>B / 76</td><td class="reason">HBM4 advanced packaging、MBIST、客户 sample 与 2026 ramp。</td><td class="reason">2025-06 已向 key customers 送样，目标 calendar 2026 ramp。</td><td class="reason">客户 allocation、exact bonding/material route、HBM margin。</td></tr>
+              <tr><td><strong>CAMT</strong><br>Camtek</td><td>yield_gate_supplier</td><td>B / 70</td><td>B / 70</td><td class="reason">HBM/hybrid bonding inspection，micro-bump、TSV、TTV、warp/bow metrology。</td><td class="reason">2026-06 宣布超 1.05 亿美元订单，其中 HBM player Hawk 系统超 5000 万美元，预计 2027 交付。</td><td class="reason">客户未披露，HBM revenue purity 仍需拆。</td></tr>
+              <tr><td><strong>TER</strong><br>Teradyne</td><td>yield_gate_supplier</td><td>B / 68</td><td>B / 65</td><td class="reason">Magnum 7H memory tester，用于 HBM2E-HBM4E、KGSD、chip-on-wafer flow。</td><td class="reason">公司称已在最大 HBM maker 生产 ramp。</td><td class="reason">HBM tester revenue 与 customer split 未披露。</td></tr>
+              <tr><td><strong>FORM</strong><br>FormFactor</td><td>yield_gate_supplier</td><td>B / 66</td><td>B / 63</td><td class="reason">HBM wafer-level test、probe card、massive parallelism，服务 KGD 流程。</td><td class="reason">产品/技术映射明确；本轮未找到 named HBM order。</td><td class="reason">客户订单、HBM revenue purity。</td></tr>
+              <tr><td><strong>TSM</strong><br>TSMC</td><td>integration_platform</td><td>B / 79</td><td>C / 55</td><td class="reason">CoWoS-S/R/L 把 logic chiplet 与 HBM cube 组成 AI/HPC 模块。</td><td class="reason">产品路线明确，但不是 HBM stack bonding 本身。</td><td class="reason">CoWoS allocation、HBM-specific economics。</td></tr>
+              <tr><td><strong>KLIC</strong><br>Kulicke &amp; Soffa</td><td>critical_equipment</td><td>C / 44</td><td>C / 47</td><td class="reason">fluxless TCB、hybrid bonding memory solution，面向 HBM。</td><td class="reason">2026-03 产品组合扩展；生产客户订单未验证。</td><td class="reason">named HBM customer/order。</td></tr>
+              <tr><td><strong>AMAT</strong><br>Applied Materials</td><td>financial_proxy</td><td>C / 43</td><td>C / 37</td><td class="reason">通过 BESI 战略投资/协作获得 hybrid bonding proxy。</td><td class="reason">2025-04 AMAT-BESI die-based hybrid bonding collaboration。</td><td class="reason">AMAT 自身 HBM revenue/order 传导弱。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="route-setters">
+        <div class="section-head">
+          <div>
+            <h3>路线制定者</h3>
+            <p>这组公司决定 HBM4/4E/5 stack 采用什么 bonding、材料、测试和客户 qualification 路线。它们未必都是最好的美股表达，但它们定义了其他供应商的机会边界。</p>
+          </div>
+        </div>
+
+        <article class="company">
+          <div class="company-head">
+            <div class="company-title"><h4>SK hynix</h4><span class="ticker">000660.KS</span><span class="badge">Route A</span></div>
+            <span class="pill">Advanced MR-MUF / HBM4</span>
+          </div>
+          <div class="company-body">
+            <div class="fact-list">
+              <div class="fact"><b>做什么</b><span>HBM 供应商和路线制定者。当前关键是 Advanced MR-MUF，把 molded underfill 和热/机械可靠性整合进 HBM4 stack 量产路线。</span></div>
+              <div class="fact"><b>瓶颈关系</b><span>MR-MUF route 会影响 underfill 材料、TCB 设备、stack 压力、翘曲控制、客户 qualification。它不是单点设备，而是整套量产 recipe。</span></div>
+              <div class="fact"><b>量产证据</b><span>SK hynix 2025-09 称完成 HBM4 开发并准备量产，明确提到 Advanced MR-MUF、warpage control 和 stack pressure reduction。</span></div>
+            </div>
+            <div class="card">
+              <h4>需要继续验证</h4>
+              <ul>
+                <li>HBM4E/HBM5 是否从 MR-MUF 切到 hybrid bonding。</li>
+                <li>供应商 allocation：哪些材料/设备商拿到量产资格。</li>
+                <li>HBM revenue mix、capex、客户 concentration。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="company">
+          <div class="company-head">
+            <div class="company-title"><h4>Samsung Electronics</h4><span class="ticker">005930.KS</span><span class="badge">Route A</span></div>
+            <span class="pill">TC-NCF / HCB</span>
+          </div>
+          <div class="company-body">
+            <div class="fact-list">
+              <div class="fact"><b>做什么</b><span>HBM3E/HBM4E 路线制定者。Samsung 对 HBM3E 12H 强调 Advanced TC-NCF，对 HBM4E 展示 HCB 路线。</span></div>
+              <div class="fact"><b>瓶颈关系</b><span>TC-NCF/HCB 是与 SK hynix MR-MUF 不同的堆叠/热阻路线，会改变材料、设备和测试供应商排序。</span></div>
+              <div class="fact"><b>量产证据</b><span>2026-03 Samsung 在 GTC 展示 HBM4E，并称 HCB route 降低 heat resistance；2024-02 HBM3E 12H 证据显示 TC-NCF 解决 die warping、gap 和 void。</span></div>
+            </div>
+            <div class="card">
+              <h4>需要继续验证</h4>
+              <ul>
+                <li>HBM4E/HCB 的客户 qualification 是否转为 volume allocation。</li>
+                <li>TC-NCF/HCB 对供应链的材料和设备替换效应。</li>
+                <li>集团太大，股票表达被 memory 以外业务稀释。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="company">
+          <div class="company-head">
+            <div class="company-title"><h4>Micron Technology</h4><span class="ticker">MU</span><span class="badge">Route A</span><span class="badge b">Stock B</span></div>
+            <span class="pill">HBM4 / MBIST / 2026 ramp</span>
+          </div>
+          <div class="company-body">
+            <div class="fact-list">
+              <div class="fact"><b>做什么</b><span>美股中最直接的 HBM memory-maker expression。Micron 自己定义 HBM4 advanced packaging、MBIST、测试和客户送样路径。</span></div>
+              <div class="fact"><b>瓶颈关系</b><span>它不是设备材料供应商，而是 route setter 和 qualification gatekeeper。客户是否通过 Micron HBM4，会决定设备/材料订单和市场份额。</span></div>
+              <div class="fact"><b>订单/量产</b><span>2025-06 Micron 称 HBM4 已送样 key customers，36GB 12-high，1-beta process，calendar 2026 ramp。</span></div>
+            </div>
+            <div class="card">
+              <h4>股票视角</h4>
+              <p>优点是美股、流动性好、HBM exposure 比设备代理更直；缺点是仍然是周期性 DRAM 公司，需要验证 HBM backlog、margin uplift、capex 和客户 concentration。</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="equipment">
+        <div class="section-head">
+          <div>
+            <h3>设备、材料与测试节点</h3>
+            <p>这里是更“卡工艺”的供应商层。注意：设备材料节点越纯，越可能是非美上市或私有；美股节点通常更可投但更稀释。</p>
+          </div>
+        </div>
+
+        <div class="grid cols-2">
+          <article class="card">
+            <h4>ASMPT <span class="ticker">0522.HK</span></h4>
+            <p><strong>做的内容：</strong>TCB/HB 设备供应商，直接服务 HBM stack bonding。<br><strong>证据：</strong>2026-02 年报结果称 TCB 收入增长、HBM4 12H 多客户订单、HBM4 16H 开发、hybrid bonding tool shipments。<br><strong>缺口：</strong>客户 split、HBM revenue、与 Hanmi/BESI/KLIC 的份额比较。</p>
+          </article>
+          <article class="card">
+            <h4>Hanmi Semiconductor <span class="ticker">042700.KS</span></h4>
+            <p><strong>做的内容：</strong>HBM TC bonder 供应商，贴近 SK hynix 当前 HBM4 stack bonding。<br><strong>证据：</strong>The Elec 2026-06 报道 Hanmi 获 SK hynix TC Bonder 4.5 Griffin 订单，金额 442 亿韩元。<br><strong>缺口：</strong>需要 KRX/公司公告交叉验证，且客户集中度高。</p>
+          </article>
+          <article class="card">
+            <h4>Resonac <span class="ticker">4004.T</span></h4>
+            <p><strong>做的内容：</strong>NCF/TIM 材料，直接对应 HBM stacking 和 AI chip heat radiation。<br><strong>证据：</strong>2024-03 宣布 AI chip 材料扩产，NCF 用于 HBM stacking，TIM 用于散热，capacity 增至 3.5x-5x。<br><strong>缺口：</strong>HBM maker qualification、客户分布和材料 revenue purity。</p>
+          </article>
+          <article class="card">
+            <h4>BESI <span class="ticker">BESI.AS</span></h4>
+            <p><strong>做的内容：</strong>hybrid bonding / TCB 设备平台。<br><strong>证据：</strong>产品页支持 high-density interconnects 和 3D integration；AMAT 2025-04 战略投资强化 die-based hybrid bonding。<br><strong>缺口：</strong>HBM4 量产没有立即切 hybrid bonding，所以它更像 HBM4E/HBM5 watch item。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="stocks">
+        <div class="section-head">
+          <div>
+            <h3>美股优先候选</h3>
+            <p>这一段按公开股票可表达性排，不等于路线控制力。MU 最直；CAMT/TER/FORM 是良率与测试卡点；TSM 是系统集成代理；KLIC/AMAT/ADEA 是 hybrid bonding 期权或代理。</p>
+          </div>
+        </div>
+
+        <div class="grid cols-3">
+          <article class="card">
+            <h4>CAMT：warpage / HBM metrology</h4>
+            <p>Camtek 做 advanced packaging inspection/metrology。Hawk 平台面向 chiplets、HBM、hybrid bonding，测 micro-bump coplanarity、TSV、TTV、warp/bow 和 layer thickness。2026-06 宣布来自 tier-1 OSAT 与 leading HBM player 的 multi-system orders 超 1.05 亿美元，其中 HBM player Hawk 系统超 5000 万美元，预计 2027 交付。主要问题是客户匿名和 HBM revenue purity。</p>
+          </article>
+          <article class="card">
+            <h4>TER：HBM tester</h4>
+            <p>Teradyne Magnum 7H 覆盖 HBM2E-HBM4E、KGSD 和 chip-on-wafer test，目标是减少 stack 后才发现坏 die 的浪费。公司称在最大 HBM makers 进入 production ramp。缺口是 HBM tester 对总收入、margin 和客户 concentration 的贡献。</p>
+          </article>
+          <article class="card">
+            <h4>FORM：probe card / KGD</h4>
+            <p>FormFactor 的价值在 HBM wafer-level test 和 probe cards。KGD/KGS 的本质是先筛掉坏 die，避免昂贵 stack 报废。它比 broad equipment proxy 更贴近测试瓶颈，但本轮还缺 named customer/order 和 HBM revenue split。</p>
+          </article>
+          <article class="card">
+            <h4>ONTO：subsurface defect / stacked die</h4>
+            <p>Onto Dragonfly G3 针对 wafer thinning、bonding、stacking 过程中的 subsurface defects 和 HBM cracking risk。公司提到 HBM orders，但路线控制力弱于 CAMT/TER/FORM，且订单规模和收入纯度仍需确认。</p>
+          </article>
+          <article class="card">
+            <h4>KLIC：TCB / hybrid memory option</h4>
+            <p>Kulicke &amp; Soffa 2026-03 扩展 memory solution portfolio，包含 fluxless thermocompression 和 hybrid bonding development，应用包括 HBM。它是美股里较直接的 bonding equipment option，但缺 production customer adoption，因此只是 C 档。</p>
+          </article>
+          <article class="card">
+            <h4>TSM：CoWoS integration proxy</h4>
+            <p>TSMC CoWoS 把 logic chiplets 与 HBM cubes 集成到 AI/HPC 模块。它在成品模块交付中重要，但不是 HBM stack bonding 自身卡点。股票很可投，路线表达很宽，需单独验证 CoWoS capacity allocation。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="proxy">
+        <div class="section-head">
+          <div>
+            <h3>代理、降级与容易误判的名字</h3>
+            <p>很多 advanced packaging 公司受益于 AI 封装，但不一定控制 HBM stack route。把“受益”误当“卡点”，会让股票池膨胀。</p>
+          </div>
+        </div>
+        <div class="grid cols-3">
+          <article class="card">
+            <h4>AMAT</h4>
+            <p>通过 BESI collaboration 获得 hybrid bonding proxy，但 AMAT 本身太宽。除非能看到 advanced packaging / HBM hybrid bonding revenue 或订单，否则只是 C 档代理。</p>
+          </article>
+          <article class="card">
+            <h4>ADEA</h4>
+            <p>DBI Ultra 与 die-to-wafer / die-to-die hybrid bonding、HBM 有技术映射。问题是 IP royalty 如何传导到 HBM volume adoption，目前缺 licensee 和 royalty proof。</p>
+          </article>
+          <article class="card">
+            <h4>AMKR / ASX</h4>
+            <p>OSAT/advanced packaging 受益方向没错，但本轮没有证明它们控制 HBM stack bonding 或关键良率 gate。只有拿到明确 HBM/AI advanced package 订单和收入证据，才值得上调。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="timeline">
+        <div class="section-head">
+          <div>
+            <h3>订单与量产时间线</h3>
+            <p>这条时间线把“产品路线”“量产准备”“订单”“反证”放在一起看。最重要的反证是：HBM4 没有立刻强制切到 hybrid bonding。</p>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="event"><time>2024-02</time><h4>Samsung HBM3E 12H / TC-NCF</h4><p>Samsung 披露 Advanced TC-NCF，强调 die warping mitigation、gap reduction、void elimination 和 thermal properties。</p></div>
+          <div class="event"><time>2024-03</time><h4>Resonac NCF/TIM 扩产</h4><p>Resonac 宣布 AI chip materials capacity 增至 3.5x-5x，NCF 用于 HBM stacking，TIM 用于 heat radiation。</p></div>
+          <div class="event"><time>2024-08</time><h4>SK hynix MR-MUF 解释</h4><p>SK hynix 说明 MR-MUF 在 HBM heat control、molded underfill 和 reliability 中的作用。</p></div>
+          <div class="event"><time>2025-06</time><h4>Micron HBM4 送样</h4><p>Micron 称 HBM4 已送样 key customers，36GB 12-high，calendar 2026 ramp。</p></div>
+          <div class="event"><time>2025-08</time><h4>Teradyne Magnum 7H</h4><p>Teradyne 发布 HBM2E-HBM4E tester，支持 KGSD 和 chip-on-wafer 流程。</p></div>
+          <div class="event"><time>2025-09</time><h4>SK hynix HBM4 量产准备</h4><p>SK hynix 称完成 HBM4 开发并准备量产，强调 Advanced MR-MUF、warpage control 和 stack pressure reduction。</p></div>
+          <div class="event"><time>2026-01</time><h4>Hybrid bonding 延后反证</h4><p>Semiconductor Engineering 指出 HBM4 延续 microbumps，hybrid bonding 因成本、良率、JEDEC height relief 和 test-flow constraints 被推迟。</p></div>
+          <div class="event"><time>2026-02</time><h4>ASMPT TCB/HB 订单与出货</h4><p>ASMPT 2025 results 提到 HBM4 12H orders from multiple players、HBM4 16H development 和 hybrid bonding tool shipments。</p></div>
+          <div class="event"><time>2026-03</time><h4>Samsung HBM4E / HCB</h4><p>Samsung 展示 HBM4E 与 HCB 路线，指向下一代热阻和 bonding route 竞争。</p></div>
+          <div class="event"><time>2026-06</time><h4>Hanmi 与 Camtek 订单线索</h4><p>Hanmi 被报道获得 SK hynix HBM4 TC bonder 订单；Camtek 宣布来自 HBM player 的 Hawk 系统订单超 5000 万美元，预计 2027 交付。</p></div>
+        </div>
+      </section>
+
+      <section id="sources">
+        <div class="section-head">
+          <div>
+            <h3>证据索引</h3>
+            <p>来源优先级为公司公告/IR/产品页、行业专业媒体、市场数据。社媒和市场传闻没有用于 A/B 分层。</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="source-list">
+            <div class="source"><code>SKH-1</code><div><a href="https://news.skhynix.com/sk-hynix-completes-worlds-first-hbm4-development-and-readies-mass-production/">SK hynix HBM4 development and mass production readiness</a><p>2025-09-12；Advanced MR-MUF、warpage control、stack pressure reduction。</p></div></div>
+            <div class="source"><code>SKH-2</code><div><a href="https://news.skhynix.com/rulebreaker-revolutions-mr-muf-unlocks-hbm-heat-control/">SK hynix MR-MUF heat control</a><p>2024-08-14；MR-MUF、molded underfill、heat dissipation、reliability。</p></div></div>
+            <div class="source"><code>SS-1</code><div><a href="https://news.samsung.com/global/samsung-unveils-hbm4e-showcasing-comprehensive-ai-solutions-nvidia-partnership-and-vision-at-nvidia-gtc-2026">Samsung HBM4E at NVIDIA GTC 2026</a><p>2026-03-17；HBM4E、HCB、heat resistance。</p></div></div>
+            <div class="source"><code>MU-1</code><div><a href="https://investors.micron.com/news-releases/news-release-details/micron-ships-hbm4-key-customers-power-next-gen-ai-platforms">Micron ships HBM4 to key customers</a><p>2025-06-10；HBM4 samples、MBIST、calendar 2026 ramp。</p></div></div>
+            <div class="source"><code>SE-1</code><div><a href="https://semiengineering.com/hbm4-sticks-with-microbumps-postponing-hybrid-bonding/">HBM4 postpones hybrid bonding</a><p>2026-01-13；hybrid bonding 延后，成本/良率/test-flow constraints。</p></div></div>
+            <div class="source"><code>ASMPT</code><div><a href="https://www.asmpt.com/en/investor-relations/news-events/asmpt-announces-2025-annual-results/">ASMPT 2025 annual results</a><p>2026-02-25；TCB revenue growth、HBM4 12H orders、HBM4 16H development、hybrid bonding shipments。</p></div></div>
+            <div class="source"><code>CAMT</code><div><a href="https://www.camtek.com/news-and-events/camtek-receives-over-105-million-multi-system-orders-from-a-tier-1-osat-and-a-leading-hbm-manufacturer/">Camtek over $105M multi-system orders</a><p>2026-06-05；tier-1 OSAT + leading HBM manufacturer；Hawk systems expected 2027 delivery。</p></div></div>
+            <div class="source"><code>TER</code><div><a href="https://investors.teradyne.com/news-events/press-releases/detail/419/teradyne-unveils-magnum-7h---the-next-generation-memory-tester-for-high-bandwidth-memory-devices">Teradyne Magnum 7H</a><p>2025-08-04；HBM2E-HBM4E tester、KGSD/chip-on-wafer。</p></div></div>
+            <div class="source"><code>FORM</code><div><a href="https://www.formfactor.com/videos/mission-central-high-bandwidth-memory-a-key-component-of-advanced-packaging/">FormFactor HBM test material</a><p>2025-03-19；wafer-level test、probe card、KGD relevance。</p></div></div>
+            <div class="source"><code>RSON</code><div><a href="https://eu.resonac.com/2903_24/">Resonac capacity expansion for AI chip materials</a><p>2024-03-29；NCF for HBM stacking、TIM for heat radiation。</p></div></div>
+            <div class="source"><code>KLIC</code><div><a href="https://investor.kns.com/2026-03-24-Kulicke-Soffa-Expands-Memory-Solutions-Portfolio">K&amp;S memory solutions portfolio</a><p>2026-03-24；fluxless thermocompression、hybrid bonding、HBM applications。</p></div></div>
+            <div class="source"><code>TSMC</code><div><a href="https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm">TSMC CoWoS</a><p>CoWoS-S/R/L integrate logic chiplets with HBM cubes for AI and supercomputing。</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gaps">
+        <div class="section-head">
+          <div>
+            <h3>缺口与下一步</h3>
+            <p>如果要把这份 screen 推成单票深研，先补订单、收入纯度和客户 qualification，而不是先讨论估值。</p>
+          </div>
+        </div>
+        <div class="grid cols-3">
+          <article class="card">
+            <h4>升级 MU 的证据</h4>
+            <ul>
+              <li>最新 10-Q / call 中 HBM backlog、customer qualification、gross margin。</li>
+              <li>HBM4/4E 产能、capex、客户 allocation。</li>
+              <li>HBM route 对非 HBM DRAM 周期的抵消能力。</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h4>升级 CAMT/TER/FORM 的证据</h4>
+            <ul>
+              <li>HBM orders 是否转成 2026/2027 revenue。</li>
+              <li>HBM customer names、customer concentration、tool share。</li>
+              <li>HBM tester/probe/metrology 对 gross margin 的影响。</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h4>升级 hybrid-bonding 代理的证据</h4>
+            <ul>
+              <li>HBM4E/HBM5 是否明确采用 hybrid bonding。</li>
+              <li>BESI/EVG/KLIC/AMAT/ADEA 谁拿到 memory customer qualification。</li>
+              <li>订单是否来自 HBM memory，而不是 logic/advanced packaging broad demand。</li>
+            </ul>
+          </article>
+        </div>
+        <p class="note" style="margin-top:16px">报告把“路线稀缺”与“股票可投性”分开。A 路线不等于 A 股票；C 股票也可能是很好的观察窗口，只是当前证据还不足以升档。</p>
+      </section>
+
+      <div class="footer">
+        生成路径：research/hbm-stack-bonding-underfill-warpage-hybrid-bonding-stock-screen-2026-07-02/hbm-route-scarcity-report.html<br>
+        本报告基于同目录 Trellis-style research nodes 生成，验证日期为 2026-07-02。研究支持用途，不包含买入、卖出、仓位、价格目标或交易时点建议。
+      </div>
+    </main>
+  </div>
+</body>
+</html>

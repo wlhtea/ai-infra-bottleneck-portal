@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HV Transformer / Switchgear Test Field 与 FAT Test-Bay Calendar 股票筛选报告</title>
+  <style>
+    :root {
+      --bg: #f5f7f8;
+      --paper: #ffffff;
+      --ink: #172033;
+      --muted: #5f6f7d;
+      --line: #d9e0e6;
+      --nav: #112123;
+      --nav-soft: #1c3436;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --green: #15803d;
+      --amber: #b45309;
+      --red: #b42318;
+      --slate: #334155;
+      --soft-blue: #eaf2ff;
+      --soft-teal: #e6f4f1;
+      --soft-green: #ecfdf3;
+      --soft-amber: #fff7e6;
+      --soft-red: #fff1f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.58;
+      letter-spacing: 0;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 24px 18px;
+      background: var(--nav);
+      color: #f8fafc;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      margin-bottom: 20px;
+      padding: 14px 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 8px;
+      background: var(--nav-soft);
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 17px;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .brand span {
+      display: block;
+      color: #b7c5ca;
+      font-size: 12px;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 8px 10px;
+      margin: 4px 0;
+      border-radius: 7px;
+      color: #e6f1f4;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .sidebar a:hover {
+      background: rgba(255,255,255,.11);
+    }
+
+    .main {
+      width: min(1220px, 100%);
+      padding: 28px 34px 64px;
+    }
+
+    .hero {
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbfc 100%);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 34px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 36px 0 14px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line);
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    p { margin: 8px 0; }
+    ul { margin: 8px 0; padding-left: 20px; }
+    li { margin: 5px 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+
+    .grid { display: grid; gap: 14px; }
+    .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; }
+    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: 16px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      margin-top: 4px;
+      font-size: 24px;
+      font-weight: 820;
+      line-height: 1.15;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      background: #eef2f6;
+      margin: 2px 5px 2px 0;
+      white-space: nowrap;
+    }
+
+    .pill.a { color: #075985; background: var(--soft-blue); }
+    .pill.b { color: #115e59; background: var(--soft-teal); }
+    .pill.c { color: #92400e; background: var(--soft-amber); }
+    .pill.d { color: #991b1b; background: var(--soft-red); }
+
+    .note {
+      margin: 14px 0;
+      border-left: 4px solid var(--blue);
+      background: var(--soft-blue);
+      border-radius: 7px;
+      padding: 12px 14px;
+    }
+
+    .note.green { border-left-color: var(--green); background: var(--soft-green); }
+    .note.amber { border-left-color: var(--amber); background: var(--soft-amber); }
+    .note.red { border-left-color: var(--red); background: var(--soft-red); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--paper);
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      text-align: left;
+      background: #eef3f6;
+      color: #20313d;
+      font-size: 13px;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .score {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 26px;
+      border-radius: 6px;
+      font-weight: 800;
+      background: #eef2f6;
+    }
+
+    .tier {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-weight: 820;
+    }
+
+    .tier-a { color: #075985; background: var(--soft-blue); }
+    .tier-b { color: #115e59; background: var(--soft-teal); }
+    .tier-c { color: #92400e; background: var(--soft-amber); }
+    .tier-d { color: #991b1b; background: var(--soft-red); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .flow-step {
+      min-height: 122px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: 12px;
+      position: relative;
+    }
+
+    .flow-step strong { display: block; margin-bottom: 7px; }
+    .flow-step p { color: var(--muted); font-size: 13px; margin: 0; }
+    .flow-step.hot { border-color: #f4b86a; background: #fffaf1; }
+
+    .chart {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: 14px;
+    }
+
+    .chart-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .chart-title strong { font-size: 15px; }
+    .chart-title span { color: var(--muted); font-size: 12px; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr) 68px;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 18px;
+      border-radius: 999px;
+      background: #edf1f4;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0f766e, #2563eb);
+    }
+
+    .bar-fill.amber { background: linear-gradient(90deg, #b45309, #2563eb); }
+    .bar-fill.red { background: linear-gradient(90deg, #b42318, #b45309); }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: 156px repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      border: 1px solid var(--line);
+      background: var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    .matrix div {
+      min-height: 42px;
+      padding: 10px;
+      background: var(--paper);
+    }
+
+    .matrix .head {
+      background: #eef3f6;
+      font-weight: 800;
+    }
+
+    .matrix .good { background: var(--soft-green); }
+    .matrix .mid { background: var(--soft-amber); }
+    .matrix .thin { background: var(--soft-red); }
+
+    .source-list {
+      columns: 2;
+      column-gap: 28px;
+    }
+
+    .source-list li {
+      break-inside: avoid;
+      margin-bottom: 8px;
+    }
+
+    .footer {
+      margin-top: 36px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .scatter-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .scatter {
+      min-width: 620px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 980px) {
+      .layout { display: block; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        padding: 18px;
+      }
+      .main { padding: 20px 16px 44px; }
+      .kpis, .two, .three, .flow { grid-template-columns: 1fr; }
+      h1 { font-size: 28px; }
+      table { font-size: 13px; }
+      th, td { padding: 8px; }
+      .source-list { columns: 1; }
+      .bar-row { grid-template-columns: 112px minmax(0, 1fr) 56px; }
+    }
+  </style>
+</head>
+<body>
+  <style>
+    .ai-portal-ribbon{position:sticky;top:0;z-index:9999;display:flex;justify-content:center;padding:8px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(20,32,29,.12);backdrop-filter:blur(12px)}
+    .ai-portal-ribbon a{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:8px;background:#167a68;color:#fff!important;text-decoration:none!important;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;box-shadow:0 8px 18px rgba(22,122,104,.18)}
+    .ai-portal-ribbon a:hover{transform:translateY(-1px)}
+  </style>
+  <div class="ai-portal-ribbon"><a href="../index.html">返回 AI 基建 8 个瓶颈研究首页</a></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>HV Test-Bay Calendar</strong>
+        <span>Route-scarcity stock screen</span>
+        <span>As of 2026-07-02</span>
+      </div>
+      <a href="#summary">结论</a>
+      <a href="#bottleneck">瓶颈拆解</a>
+      <a href="#flow">从订单到收入</a>
+      <a href="#route-map">路线图</a>
+      <a href="#route-ranking">路线稀缺排名</a>
+      <a href="#stock-ranking">股票候选排名</a>
+      <a href="#charts">图表</a>
+      <a href="#company-detail">公司说明</a>
+      <a href="#orders">订单与产能</a>
+      <a href="#gaps">证据缺口</a>
+      <a href="#sources">来源</a>
+    </aside>
+
+    <main class="main">
+      <section class="hero" id="summary">
+        <p class="eyebrow">Bottleneck-stock-screener · Route first, stock second</p>
+        <h1>HV transformer / switchgear test field 与 FAT/test-bay calendar 股票筛选报告</h1>
+        <p class="muted">生成日期：2026-07-02 · 工作区：<code>research/hv-transformer-switchgear-test-field-fat-test-bay-calendar-stock-screen-2026-07-02/</code></p>
+        <p><strong>当前筛选结论：</strong>这个瓶颈不是“谁卖变压器”这么简单，而是“谁能把高压变压器 / HV-MV 开关设备从 backlog 变成已测试、客户见证通过、可发运设备”。路线稀缺最强的是 Hitachi Energy、GE Vernova、Siemens Energy；美股股票表达最干净的是 GEV、POWL、ETN。</p>
+        <div class="grid kpis">
+          <div class="card">
+            <div class="kpi-label">最强路线节点</div>
+            <div class="kpi-value">Hitachi Energy</div>
+            <p class="muted small">强路线、弱纯股票表达：通过 Hitachi 母公司间接持有。</p>
+          </div>
+          <div class="card">
+            <div class="kpi-label">最干净美股表达</div>
+            <div class="kpi-value">GEV</div>
+            <p class="muted small">Electrification / Grid Solutions / Prolec GE 直接映射变压器和开关设备。</p>
+          </div>
+          <div class="card">
+            <div class="kpi-label">最直接开关设备订单</div>
+            <div class="kpi-value">POWL</div>
+            <p class="muted small">$1.8B backlog 和 >$400M 数据中心订单，证据非常具体。</p>
+          </div>
+          <div class="card">
+            <div class="kpi-label">核心证据状态</div>
+            <div class="kpi-value">有缺口</div>
+            <p class="muted small">backlog 很强，但公开 test-bay 利用率和 FAT 日历排队仍缺。</p>
+          </div>
+        </div>
+        <div class="note amber">
+          <strong>重要限定：</strong>本报告是筛选和轻尽调，不是买卖建议。路线分数衡量“谁能卡住、定义或绕开瓶颈”，股票分数衡量“公开市场表达是否干净”。两者不是同一个分数。
+        </div>
+      </section>
+
+      <section id="bottleneck">
+        <h2>瓶颈拆解</h2>
+        <p>HV transformer / switchgear 的产能紧张通常先体现在交期和 backlog 上，但真正决定订单能否转收入的是一串更窄的生产释放步骤：设计确认、材料和核心部件、装配、例行/型式/特殊试验、客户见证 FAT、整改复测、包装发运。测试湾和 FAT 日历通常在尾端，看起来不显眼，但最容易把已经制造好的设备再串行排队。</p>
+        <div class="grid two">
+          <div class="card">
+            <h3>为什么测试湾会卡</h3>
+            <ul>
+              <li>大变压器、GSU、GIS 和 MV/HV switchgear 不是标准小件，测试需要专用高压试验场和安全距离。</li>
+              <li>例行测试、冲击/耐压、局放、温升、机械操作、控制保护联调会占用不同工位和工程师。</li>
+              <li>客户见证 FAT 需要买方、EPC、第三方或 utility QA 到场，日历协调会让硬件等待人和文件。</li>
+              <li>一旦测试失败，整改和复测会占用额外窗口，影响后续排队设备。</li>
+              <li>新工厂如果只扩 winding/assembly，不扩高压 test field，最后仍会卡在放行端。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>瓶颈是否足够真实</h3>
+            <p>POWER Magazine 汇总 Wood Mackenzie 观点称，2025 年美国 power transformer 仍有约 30% 供给缺口，power transformer 平均交期约 128 周，GSU 约 144 周，switchgear 约 44 周。这个证据能证明 T&D 设备供给链紧张，但不能单独证明某家公司的 test bay 日历已经爆满。</p>
+            <p class="muted">所以本报告把 test-bay calendar 作为“真实瓶颈下的更窄假设”：可以筛股票，但 A/B 评级必须保留公开 proof gap。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="flow">
+        <h2>从订单到收入</h2>
+        <p>订单和 backlog 是必要证据，但不是最终证据。真正能转成收入和利润的，是下面这条链能否跑完。</p>
+        <div class="flow">
+          <div class="flow-step">
+            <strong>1. 需求锁定</strong>
+            <p>utility、EPC、TSO、数据中心或工业客户下订单，锁设备规格和交期。</p>
+          </div>
+          <div class="flow-step">
+            <strong>2. 工程冻结</strong>
+            <p>图纸、保护逻辑、标准、客户 approved vendor list 和见证要求确认。</p>
+          </div>
+          <div class="flow-step">
+            <strong>3. 制造排产</strong>
+            <p>铁芯、绕组、绝缘、开关柜、断路器、控制保护、e-house 等进入排产。</p>
+          </div>
+          <div class="flow-step hot">
+            <strong>4. 高压试验</strong>
+            <p>耐压、冲击、局放、温升、机械操作和控制联调占用 test bay。</p>
+          </div>
+          <div class="flow-step hot">
+            <strong>5. FAT 见证</strong>
+            <p>客户或第三方 witness，签字放行。失败则整改和复测。</p>
+          </div>
+          <div class="flow-step">
+            <strong>6. 发运确认</strong>
+            <p>物流、现场接收、安装调试，最终影响收入确认和现金流。</p>
+          </div>
+        </div>
+        <div class="note">
+          <strong>核心理解：</strong>如果一家公司只有 backlog，没有说明产品、产线、测试能力和客户放行路径，就不能直接升为 A 级股票候选。反过来，真正控制测试/产能的私有或非美节点，也不能因为不好买就从路线图里删掉。
+        </div>
+      </section>
+
+      <section id="route-map">
+        <h2>角色完整路线图</h2>
+        <div class="matrix">
+          <div class="head">角色</div>
+          <div class="head">代表节点</div>
+          <div class="head">是否卡路线</div>
+          <div class="head">股票表达</div>
+          <div class="head">证据强度</div>
+          <div class="head">缺口</div>
+
+          <div>路线制定者</div>
+          <div>utility / TSO / hyperscaler / EPC / IEC-IEEE 标准</div>
+          <div class="good">强</div>
+          <div class="mid">多为客户或规则，不一定可投</div>
+          <div class="mid">间接</div>
+          <div>客户级 FAT 条款、approved vendor list</div>
+
+          <div>产能控制者</div>
+          <div>Hitachi Energy、GEV、Siemens Energy</div>
+          <div class="good">最强</div>
+          <div class="good">GEV 最干净，Hitachi/Siemens 较间接</div>
+          <div class="good">强</div>
+          <div>test-field 利用率、产能 split</div>
+
+          <div>开关设备供应商</div>
+          <div>Powell、Eaton、ABB、Schneider</div>
+          <div class="good">强到中</div>
+          <div class="good">POWL、ETN 可表达</div>
+          <div class="good">POWL/ETN 强</div>
+          <div>FAT 日历、客户集中度</div>
+
+          <div>测试系统/诊断</div>
+          <div>HIGHVOLT、Doble/ESCO、OMICRON、HAEFELY、Megger</div>
+          <div class="mid">中，可能是隐藏层</div>
+          <div class="mid">ESE 间接，其他多私有</div>
+          <div class="mid">不完整</div>
+          <div>订单、OEM 客户、收入 split</div>
+
+          <div>组件/材料</div>
+          <div>bushings、tap changers、GOES、copper、insulation、Hubbell</div>
+          <div class="mid">中，可能另开子屏</div>
+          <div class="mid">HUBB 是代理</div>
+          <div class="thin">本屏较薄</div>
+          <div>组件级瓶颈和供应商份额</div>
+        </div>
+      </section>
+
+      <section id="route-ranking">
+        <h2>路线稀缺排名</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tier</th>
+              <th>Rank</th>
+              <th>公司</th>
+              <th>Ticker</th>
+              <th>角色</th>
+              <th>路线分</th>
+              <th>路线理由</th>
+              <th>缺失证明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="tier tier-a">A</span></td><td>1</td><td>Hitachi Energy / Hitachi</td><td>6501.T / HTHIY</td><td>capacity controller</td><td><span class="score">90</span></td><td>变压器和 HV 设备路线最强，公开披露 $9B 全球扩产、美国 LPT 工厂和 E.ON 容量预留。</td><td>FAT 日历、上市母公司财务转译</td></tr>
+            <tr><td><span class="tier tier-a">A</span></td><td>2</td><td>GE Vernova</td><td>GEV</td><td>capacity controller</td><td><span class="score">87</span></td><td>美国上市且直接暴露 Grid Solutions / Prolec GE / transformers / switchgear，Electrification backlog 和产出翻倍目标支撑。</td><td>test-bay 利用率、产品容量拆分</td></tr>
+            <tr><td><span class="tier tier-a">A</span></td><td>3</td><td>Siemens Energy</td><td>ENR.DE / SMNEY</td><td>capacity controller</td><td><span class="score">82</span></td><td>直接 LPT、GIS、HVDC、substation OEM，Charlotte LPT 工厂针对美国短缺。</td><td>最新 Grid Technologies backlog、FAT 证明</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>4</td><td>Powell Industries</td><td>POWL</td><td>critical equipment supplier</td><td><span class="score">74</span></td><td>中压开关设备、控制楼、e-house 和数据中心/utility order 证据很直接。</td><td>FAT bay 卡点、客户集中度</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>5</td><td>HIGHVOLT / Reinhausen</td><td>Private</td><td>critical equipment supplier</td><td><span class="score">73</span></td><td>高压测试系统可能是新 test field 上线的隐藏供应商。</td><td>订单、OEM 客户</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>6</td><td>Eaton</td><td>ETN</td><td>integration platform</td><td><span class="score">71</span></td><td>Electrical backlog 与订单强，能覆盖数据中心和电气分配链，但不是纯 LPT test-field 节点。</td><td>产品 mix、FAT 证明</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>7</td><td>ABB</td><td>ABB / ABBNY</td><td>integration platform</td><td><span class="score">69</span></td><td>Electrification backlog 强，路线重要但偏广。</td><td>产品级订单、ADR/估值刷新</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>8</td><td>Schneider Electric</td><td>SU.PA / SBGSY</td><td>integration platform</td><td><span class="score">66</span></td><td>Energy Management / data-center electrical route 重要，但本轮一手订单证据不足。</td><td>主源 order/backlog、switchgear 证明</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>9</td><td>ESCO / Doble</td><td>ESE</td><td>yield gate supplier</td><td><span class="score">62</span></td><td>Doble 测试和诊断映射接受/可靠性门槛，但未证明 factory test bay 产能控制。</td><td>Doble 收入拆分、当前订单</td></tr>
+            <tr><td><span class="tier tier-c">C</span></td><td>10</td><td>Hubbell</td><td>HUBB</td><td>critical material supplier</td><td><span class="score">55</span></td><td>电网组件代理，和 FAT/test-bay 的直接关系较弱。</td><td>Utility Solutions 订单、直接映射</td></tr>
+            <tr><td><span class="tier tier-c">C</span></td><td>11</td><td>OMICRON</td><td>Private</td><td>yield gate supplier</td><td><span class="score">52</span></td><td>私有测试/诊断节点，更像现场调试和诊断生态。</td><td>factory FAT 插入、客户订单</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="stock-ranking">
+        <h2>股票候选排名</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tier</th>
+              <th>Rank</th>
+              <th>公司</th>
+              <th>Ticker</th>
+              <th>上市/可表达性</th>
+              <th>股票分</th>
+              <th>股票视角理由</th>
+              <th>缺失证明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="tier tier-a">A</span></td><td>1</td><td>GE Vernova</td><td>GEV</td><td>NYSE</td><td><span class="score">84</span></td><td>最干净美股路线，直接暴露 Electrification backlog、transformers、switchgear 和产能 ramp。</td><td>test-bay 利用率、产品拆分</td></tr>
+            <tr><td><span class="tier tier-a">A</span></td><td>2</td><td>Powell Industries</td><td>POWL</td><td>NASDAQ</td><td><span class="score">82</span></td><td>美国上市、订单和 backlog 直接，中压开关设备与数据中心 behind-the-meter order 相关。</td><td>FAT/test-bay 证明、客户集中度</td></tr>
+            <tr><td><span class="tier tier-a">A</span></td><td>3</td><td>Eaton</td><td>ETN</td><td>NYSE</td><td><span class="score">81</span></td><td>大型、流动性好、Electrical backlog 强，但路线纯度低于 GEV/POWL。</td><td>产品级 mix、FAT 证明</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>4</td><td>ABB</td><td>ABB / ABBNY</td><td>SIX / ADR</td><td><span class="score">72</span></td><td>Electrification 平台强，但 broad exposure 和 ADR/非美信息限制。</td><td>ADR 流动性、产品级证明</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>5</td><td>Schneider Electric</td><td>SU.PA / SBGSY</td><td>Euronext / ADR</td><td><span class="score">70</span></td><td>全球电气和数据中心电力代理，当前一手订单证据不足。</td><td>主源订单、ADR 流动性</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>6</td><td>Siemens Energy</td><td>ENR.DE / SMNEY</td><td>XETRA / ADR</td><td><span class="score">66</span></td><td>路线很强，但非美主上市、风电历史包袱和 backlog/估值 proof gap 限制。</td><td>Grid Technologies backlog、估值刷新</td></tr>
+            <tr><td><span class="tier tier-b">B</span></td><td>7</td><td>ESCO / Doble</td><td>ESE</td><td>NYSE</td><td><span class="score">61</span></td><td>少数美股测试/诊断表达，但 Doble 在 ESCO 内部 exposure 稀释。</td><td>Doble revenue split、utility backlog</td></tr>
+            <tr><td><span class="tier tier-c">C</span></td><td>8</td><td>Hitachi Energy / Hitachi</td><td>6501.T / HTHIY</td><td>TSE / OTC ADR</td><td><span class="score">58</span></td><td>路线极强，股票表达被 Hitachi 母公司稀释。</td><td>segment exposure、ADR 流动性</td></tr>
+            <tr><td><span class="tier tier-c">C</span></td><td>9</td><td>Hubbell</td><td>HUBB</td><td>NYSE</td><td><span class="score">55</span></td><td>电网组件代理，直接瓶颈 proof 不够。</td><td>最新 order/backlog、FAT 映射</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="charts">
+        <h2>图表展示</h2>
+        <div class="grid two">
+          <div class="chart">
+            <div class="chart-title">
+              <strong>公开可见的交期压力</strong>
+              <span>POWER / Wood Mackenzie 摘要</span>
+            </div>
+            <div class="bar-row"><span>GSU transformer</span><div class="bar-track"><div class="bar-fill red" style="width:100%"></div></div><strong>144 周</strong></div>
+            <div class="bar-row"><span>Power transformer</span><div class="bar-track"><div class="bar-fill red" style="width:89%"></div></div><strong>128 周</strong></div>
+            <div class="bar-row"><span>Switchgear</span><div class="bar-track"><div class="bar-fill amber" style="width:31%"></div></div><strong>44 周</strong></div>
+            <div class="bar-row"><span>Power TX deficit</span><div class="bar-track"><div class="bar-fill" style="width:30%"></div></div><strong>30%</strong></div>
+            <p class="muted small">注：交期和缺口证明 T&D 设备压力，不能单独证明某家 test bay 已满。</p>
+          </div>
+
+          <div class="chart">
+            <div class="chart-title">
+              <strong>订单/Backlog 可见度</strong>
+              <span>公司主源披露</span>
+            </div>
+            <div class="bar-row"><span>GEV backlog</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><strong>$150B</strong></div>
+            <div class="bar-row"><span>GEV Electrification</span><div class="bar-track"><div class="bar-fill" style="width:23%"></div></div><strong>$35B</strong></div>
+            <div class="bar-row"><span>ABB Electrification</span><div class="bar-track"><div class="bar-fill" style="width:8%"></div></div><strong>$11.46B</strong></div>
+            <div class="bar-row"><span>POWL backlog</span><div class="bar-track"><div class="bar-fill amber" style="width:1.2%"></div></div><strong>$1.8B</strong></div>
+            <p class="muted small">量级差异很大，POWL 的价值在纯度和订单可读性，不在绝对 backlog 规模。</p>
+          </div>
+        </div>
+
+        <div class="chart" style="margin-top:14px;">
+          <div class="chart-title">
+            <strong>路线稀缺 vs 股票可表达性</strong>
+            <span>越右越卡路线，越上越适合股票研究</span>
+          </div>
+          <div class="scatter-wrap">
+            <svg class="scatter" viewBox="0 0 760 420" role="img" aria-label="路线稀缺与股票可表达性散点图">
+              <rect x="0" y="0" width="760" height="420" fill="#ffffff"></rect>
+              <line x1="70" y1="340" x2="710" y2="340" stroke="#cbd5df"></line>
+              <line x1="70" y1="40" x2="70" y2="340" stroke="#cbd5df"></line>
+              <line x1="70" y1="190" x2="710" y2="190" stroke="#e5eaf0" stroke-dasharray="5 5"></line>
+              <line x1="390" y1="40" x2="390" y2="340" stroke="#e5eaf0" stroke-dasharray="5 5"></line>
+              <text x="70" y="374" fill="#5f6f7d" font-size="12">路线弱</text>
+              <text x="655" y="374" fill="#5f6f7d" font-size="12">路线强</text>
+              <text x="16" y="50" fill="#5f6f7d" font-size="12">股票强</text>
+              <text x="16" y="342" fill="#5f6f7d" font-size="12">股票弱</text>
+
+              <circle cx="627" cy="88" r="12" fill="#2563eb"></circle>
+              <text x="644" y="92" font-size="13" fill="#172033">GEV</text>
+
+              <circle cx="541" cy="96" r="12" fill="#0f766e"></circle>
+              <text x="558" y="100" font-size="13" fill="#172033">POWL</text>
+
+              <circle cx="520" cy="100" r="12" fill="#0f766e"></circle>
+              <text x="537" y="104" font-size="13" fill="#172033">ETN</text>
+
+              <circle cx="655" cy="178" r="12" fill="#b45309"></circle>
+              <text x="672" y="182" font-size="13" fill="#172033">Hitachi</text>
+
+              <circle cx="592" cy="154" r="12" fill="#b45309"></circle>
+              <text x="609" y="158" font-size="13" fill="#172033">Siemens</text>
+
+              <circle cx="498" cy="138" r="12" fill="#0f766e"></circle>
+              <text x="515" y="142" font-size="13" fill="#172033">ABB</text>
+
+              <circle cx="477" cy="146" r="12" fill="#0f766e"></circle>
+              <text x="494" y="150" font-size="13" fill="#172033">Schneider</text>
+
+              <circle cx="436" cy="182" r="12" fill="#b45309"></circle>
+              <text x="453" y="186" font-size="13" fill="#172033">ESE/Doble</text>
+
+              <circle cx="413" cy="311" r="12" fill="#991b1b"></circle>
+              <text x="430" y="315" font-size="13" fill="#172033">HIGHVOLT</text>
+
+              <circle cx="390" cy="202" r="12" fill="#b45309"></circle>
+              <text x="407" y="206" font-size="13" fill="#172033">HUBB</text>
+
+              <text x="70" y="25" font-size="12" fill="#5f6f7d">y: stock investability score</text>
+              <text x="540" y="395" font-size="12" fill="#5f6f7d">x: route scarcity score</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section id="company-detail">
+        <h2>公司做什么，以及为什么相关</h2>
+        <div class="grid two">
+          <div class="card">
+            <h3>GE Vernova (GEV)</h3>
+            <p><span class="pill a">Route A</span><span class="pill a">Stock A</span></p>
+            <p>GEV 的关键不是“电力主题”，而是它的 Grid Solutions / Prolec GE 处在 transformers、switchgear、substations 和 HV equipment 这条物理交付链上。公司 FY2025 披露总 backlog $150B；4Q transcript 摘要显示 Electrification backlog $35B、2025 数据中心订单超过 $2B，并提到 2024-2028 年 transformer 与 switchgear output 翻倍。</p>
+            <p class="muted small">核心缺口：公开材料没有给出 test-bay 利用率、FAT 排队天数或 transformer/switchgear 产能 split。</p>
+          </div>
+          <div class="card">
+            <h3>Powell Industries (POWL)</h3>
+            <p><span class="pill b">Route B</span><span class="pill a">Stock A</span></p>
+            <p>POWL 是 custom-engineered electrical equipment 公司，做传统和 arc-resistant distribution switchgear、control gear、MV circuit breakers、PCR/e-house 等。Q2 FY2026 披露新订单 $490M、backlog $1.8B、季度后获得 >$400M 数据中心订单。它比大型平台小得多，但订单证据非常清晰。</p>
+            <p class="muted small">核心缺口：还需要证明 FAT/test-bay 真的成为 Powell 的约束，而不只是普通项目排产。</p>
+          </div>
+          <div class="card">
+            <h3>Eaton (ETN)</h3>
+            <p><span class="pill b">Route B</span><span class="pill a">Stock A</span></p>
+            <p>Eaton 是更大的电气平台，Electrical Americas 与 Electrical Global 暴露数据中心、电网、工业配电、switchgear、regulators、capacitors 和部分 transformer。Q1 2026 披露 Electrical sector backlog 同比 +48%，Electrical Americas backlog +44%，orders +42%。</p>
+            <p class="muted small">核心缺口：产品太宽，需要拆出 switchgear / transformer / voltage regulator 的具体贡献。</p>
+          </div>
+          <div class="card">
+            <h3>Hitachi Energy / Hitachi</h3>
+            <p><span class="pill a">Route A</span><span class="pill c">Stock C</span></p>
+            <p>这是路线图里最强的物理控制点之一。Hitachi Energy 披露 $9B 全球投资计划、美国 $1B critical grid infrastructure 投资、South Boston $457M LPT 工厂，以及与 E.ON 最高 $700M transformer 框架协议和 capacity reservation。问题是股票表达在 Hitachi 母公司里被稀释。</p>
+            <p class="muted small">核心缺口：Hitachi Energy segment financials、ADR 流动性、估值和 test-field 利用率。</p>
+          </div>
+          <div class="card">
+            <h3>Siemens Energy</h3>
+            <p><span class="pill a">Route A</span><span class="pill b">Stock B</span></p>
+            <p>Siemens Energy 直接覆盖 transformers、GIS、HVDC、circuit breakers 和 substations。Charlotte 工厂公告称美国大型 power transformer 需求只有约 20% 由本土供应满足，交期可达五年，公司投资 $150M 建美国首个 Siemens Energy transformer 生产设施。</p>
+            <p class="muted small">核心缺口：最新 Grid Technologies backlog、利润率和 ADR/估值信息没有在本轮完整抓取。</p>
+          </div>
+          <div class="card">
+            <h3>ABB / Schneider / ESCO-Doble / Hubbell</h3>
+            <p><span class="pill b">补充候选</span><span class="pill c">证据需补</span></p>
+            <p>ABB 与 Schneider 是全球电气平台，适合做数据中心和电网电气设备代理，但在本窄屏里暴露偏广。ESCO/Doble 是更有趣的测试/诊断路径，不过 Doble 在 ESCO 内的收入 split 和订单 proof 未完成。Hubbell 是 grid component proxy，直接 test-bay 证据更弱。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="orders">
+        <h2>订单、产能和量产/交付含义</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>公司</th>
+              <th>订单/Backlog 证据</th>
+              <th>量产/交付含义</th>
+              <th>还要追什么</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>GEV</td>
+              <td>FY2025 total backlog $150B；Electrification backlog $35B；2025 data-center orders >$2B；transformer/switchgear output 2024-2028 翻倍。</td>
+              <td>订单和长周期 backlog 支撑产能扩建，若新产能包含 test field，才可能把 backlog 释放为 shipment。</td>
+              <td>Prolec GE 贡献、Grid Solutions 订单 split、test-bay utilization。</td>
+            </tr>
+            <tr>
+              <td>POWL</td>
+              <td>Q2 FY2026 new orders $490M，backlog $1.8B，季度后 >$400M 数据中心订单。</td>
+              <td>中压开关设备和 e-house 排产可见度强，最适合看 backlog 转收入和 gross margin。</td>
+              <td>订单客户、产能扩建、FAT/test flow、固定价格项目风险。</td>
+            </tr>
+            <tr>
+              <td>ETN</td>
+              <td>Q1 2026 Electrical sector backlog +48%，Electrical Americas backlog +44%，Electrical Global backlog +73%。</td>
+              <td>电气平台需求极强，但需要确认稀缺来自 switchgear/transformers 还是 broader data-center electrical。</td>
+              <td>产品组拆分、capacity investment、margin after acquisitions。</td>
+            </tr>
+            <tr>
+              <td>Hitachi Energy</td>
+              <td>$9B 全球投资计划，$457M South Boston LPT 工厂，E.ON up to $700M agreement 和 capacity reservation。</td>
+              <td>路线控制非常强，尤其是 LPT 和 HV equipment；但股票表达不是纯 Hitachi Energy。</td>
+              <td>Hitachi segment financials、工厂投产时间、test field 配置。</td>
+            </tr>
+            <tr>
+              <td>Siemens Energy</td>
+              <td>$150M Charlotte LPT facility；公告称美国 LPT 本土供给仅满足约 20% 需求，lead times up to five years。</td>
+              <td>新美国 LPT 产能是实物路线补短板，但投产和爬坡时间决定财务节奏。</td>
+              <td>Grid Technologies backlog、订单质量、FAT capacity。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="gaps">
+        <h2>证据缺口与反方</h2>
+        <div class="grid two">
+          <div class="note amber">
+            <strong>最大缺口：</strong>公开资料能证明 transformer / switchgear 交期紧、订单多、扩产多，但很少直接披露 test-bay utilization、FAT witness calendar、复测失败率、单台设备测试周期。这个缺口决定了本报告应停留在 stock screen 和 light diligence，而不是单股结论。
+          </div>
+          <div class="note red">
+            <strong>最大反方：</strong>如果 2027-2030 新产能集中上线，且客户接受替代供应商，交期和价格会正常化。届时 backlog 看起来很大，但增量订单价格、毛利和排产优先级可能都下降。
+          </div>
+        </div>
+        <h3>升级或降级条件</h3>
+        <table>
+          <thead>
+            <tr><th>候选</th><th>升档证据</th><th>降档证据</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GEV</td><td>披露 Electrification / Prolec GE 订单继续加速，且新增 test field 或 transformer/switchgear capacity 进入商业交付。</td><td>Electrification orders 放缓，output 翻倍但 margin/backlog conversion 没改善。</td></tr>
+            <tr><td>POWL</td><td>backlog 按高毛利转收入，新增 capacity 支撑更多数据中心/utility 订单，FAT/test flow 没成为延迟源。</td><td>固定价格项目毛利下滑，mega orders 变得不连续，客户集中度风险上升。</td></tr>
+            <tr><td>ETN</td><td>明确 switchgear、voltage regulators、transformers 等稀缺产品订单占比和 capacity ramp。</td><td>增长主要来自更宽泛产品，稀缺性不能转化为溢价。</td></tr>
+            <tr><td>Hitachi / Siemens</td><td>segment financials 显示 transformer/HV equipment backlog 与 margin capture，ADR/非美访问清晰。</td><td>路线强但股票无法干净表达，或新产能导致价格正常化。</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="sources">
+        <h2>来源与限制</h2>
+        <ul class="source-list">
+          <li><a href="https://www.powermag.com/transformers-in-2026-shortage-scramble-or-self-inflicted-crisis/">POWER Magazine: Transformers in 2026</a></li>
+          <li><a href="https://www.gevernova.com/news/press-releases/ge-vernova-reports-fourth-quarter-full-year-2025-financial-results">GE Vernova FY2025 results</a></li>
+          <li><a href="https://www.gevernova.com/sites/default/files/gev_webcast_transcript_01282026.pdf">GE Vernova 4Q 2025 transcript</a></li>
+          <li><a href="https://powellindustriesinc.gcs-web.com/news-releases/news-release-details/powell-industries-announces-second-quarter-fiscal-2026-results">Powell Q2 FY2026 results</a></li>
+          <li><a href="https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-reports-record-first-quarter-2026-results.html">Eaton Q1 2026 results</a></li>
+          <li><a href="https://new.abb.com/news/detail/135137/q1-2026-results">ABB Q1 2026 results</a></li>
+          <li><a href="https://www.hitachienergy.com/news-and-events/press-releases/2025/09/hitachi-announces-historic-1-billion-usd-manufacturing-investment-to-power-america-s-energy-future-through-production-of-critical-grid-infrastructure">Hitachi Energy $1B U.S. investment</a></li>
+          <li><a href="https://www.hitachienergy.com/us/en/news-and-events/press-releases/2025/07/hitachi-energy-and-e-on-sign-deal-worth-up-to-700-million-usd-for-critical-grid-infrastructure-to-bolster-energy-security-and-resilience-in-germany">Hitachi Energy and E.ON agreement</a></li>
+          <li><a href="https://www.siemens-energy.com/us/en/home/press-releases/siemens_energy_addresses_shortage_US_powertransformers_invests_new_factory.html">Siemens Energy Charlotte transformer factory</a></li>
+          <li><a href="https://www.doble.com/product-category/power-transformer/">Doble transformer test instruments</a></li>
+        </ul>
+        <div class="note">
+          <strong>行情快照：</strong>GEV、POWL、ETN、ESE、HUBB 的价格、市值和 PE 使用 2026-07-02 的 finance 工具快照作为估值语境。非美/ADR 名字在本轮没有完整刷新，因此不把估值作为排名核心证据。
+        </div>
+        <p class="footer">本报告为研究支持，不构成买入、卖出、持有、仓位、期权、价格目标或交易时机建议。完整节点记录见同目录下 <code>index.md</code>、<code>candidate-map.json</code>、<code>company-nodes/</code> 和 <code>screen-results/</code>。</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

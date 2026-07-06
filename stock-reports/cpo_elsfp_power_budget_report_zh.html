@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CPO 外置激光 / ELSFP 功耗预算、Blindmate 与可维护性瓶颈股票筛选报告</title>
+  <style>
+    :root {
+      --ink: #18202a;
+      --muted: #647080;
+      --line: #d9e0e8;
+      --paper: #f6f8fb;
+      --panel: #ffffff;
+      --nav: #121a24;
+      --teal: #0f766e;
+      --green: #2f8f46;
+      --amber: #b7791f;
+      --red: #b53b3b;
+      --blue: #2868a8;
+      --violet: #6b5fb5;
+      --shadow: 0 18px 45px rgba(24, 32, 42, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.65;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: var(--nav);
+      color: #f8fafc;
+      padding: 28px 20px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0 0 8px;
+    }
+
+    .nav-subtitle {
+      color: #a7b4c5;
+      font-size: 12px;
+      margin-bottom: 24px;
+    }
+
+    nav a {
+      display: block;
+      color: #dbeafe;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin: 2px 0;
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+    }
+
+    .nav-note {
+      margin-top: 28px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      color: #cbd5e1;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1320px;
+      padding: 34px 44px 64px;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 34px;
+      border-radius: 12px;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 980px;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 980px;
+      color: #3e4a59;
+      font-size: 17px;
+      margin: 18px 0 0;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 112px;
+    }
+
+    .kpi .label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .kpi .value {
+      font-size: 24px;
+      font-weight: 850;
+      margin: 5px 0 2px;
+    }
+
+    .kpi .hint {
+      color: #566273;
+      font-size: 12px;
+    }
+
+    section {
+      margin-top: 30px;
+      padding: 30px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(24, 32, 42, 0.05);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 25px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 18px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 10px 0;
+    }
+
+    .callout {
+      border-left: 5px solid var(--teal);
+      background: #eef7f5;
+      padding: 16px 18px;
+      border-radius: 8px;
+      color: #173f3a;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fbfcfe;
+    }
+
+    .mini strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--blue);
+      white-space: nowrap;
+    }
+
+    .tag.a { background: var(--green); }
+    .tag.b { background: var(--blue); }
+    .tag.c { background: var(--amber); }
+    .tag.d { background: var(--red); }
+    .tag.proxy { background: var(--violet); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 840px;
+      background: #fff;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      background: #edf2f7;
+      font-weight: 850;
+      color: #2a3645;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .score {
+      font-weight: 850;
+      color: #111827;
+    }
+
+    .bar-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 44px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #e6ebf2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal), var(--blue));
+    }
+
+    .svg-box {
+      width: 100%;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+      margin-top: 14px;
+    }
+
+    svg text {
+      font-family: inherit;
+      letter-spacing: 0;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .event {
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .event-date {
+      font-weight: 850;
+      color: var(--teal);
+    }
+
+    .company-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .company {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+      padding: 16px;
+    }
+
+    .company h3 {
+      margin-top: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .company dl {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 6px 10px;
+      margin: 12px 0 0;
+      font-size: 13px;
+    }
+
+    .company dt {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .company dd {
+      margin: 0;
+    }
+
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .proof {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      font-size: 12px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+      background: var(--muted);
+    }
+
+    .dot.good { background: var(--green); }
+    .dot.mid { background: var(--amber); }
+    .dot.weak { background: var(--red); }
+
+    .source-list {
+      columns: 2;
+      column-gap: 28px;
+      padding-left: 18px;
+      font-size: 13px;
+    }
+
+    .source-list li {
+      break-inside: avoid;
+      margin-bottom: 8px;
+    }
+
+    .footnote {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        display: block;
+      }
+
+      aside {
+        position: relative;
+        height: auto;
+      }
+
+      main {
+        padding: 22px 16px 48px;
+      }
+
+      .kpis,
+      .grid-2,
+      .grid-3,
+      .company-grid,
+      .proof-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .event {
+        grid-template-columns: 1fr;
+      }
+
+      .source-list {
+        columns: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <style>
+    .ai-portal-ribbon{position:sticky;top:0;z-index:9999;display:flex;justify-content:center;padding:8px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(20,32,29,.12);backdrop-filter:blur(12px)}
+    .ai-portal-ribbon a{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:8px;background:#167a68;color:#fff!important;text-decoration:none!important;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;box-shadow:0 8px 18px rgba(22,122,104,.18)}
+    .ai-portal-ribbon a:hover{transform:translateY(-1px)}
+  </style>
+  <div class="ai-portal-ribbon"><a href="../index.html">返回 AI 基建 8 个瓶颈研究首页</a></div>
+  <div class="layout">
+    <aside>
+      <div class="nav-title">CPO / ELSFP 瓶颈股票筛选</div>
+      <div class="nav-subtitle">截至 2026-07-02 | 研究支持，不构成交易建议</div>
+      <nav>
+        <a href="#summary">结论</a>
+        <a href="#bottleneck">瓶颈拆解</a>
+        <a href="#route-map">路线图</a>
+        <a href="#route-ranking">路线稀缺排序</a>
+        <a href="#stock-ranking">股票候选排序</a>
+        <a href="#charts">图表视图</a>
+        <a href="#orders">订单与量产</a>
+        <a href="#companies">公司逐一说明</a>
+        <a href="#gaps">缺口与风险</a>
+        <a href="#sources">证据来源</a>
+      </nav>
+      <div class="nav-note">
+        方法：先排产业链稀缺路线，再映射到上市公司。A/B/C/D 的路线等级和股票等级分开评分，避免把“路线重要”误当成“股票纯度高”。
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero" id="summary">
+        <div class="eyebrow">Route scarcity first</div>
+        <h1>CPO 外置激光 / ELSFP 功耗预算、Blindmate 与可维护性瓶颈股票筛选报告</h1>
+        <p class="lead">当前筛选结论：这条路线最值得先看的是高功率 InP CW 激光和 ELSFP 外置激光模块容量，其次是 blindmate 连接、PM fiber/FAU、CPO 集成量产。股票研究优先级最高的是 <strong>LITE</strong> 与 <strong>COHR</strong>；路线制定权最强的是 <strong>NVDA</strong> 与 <strong>AVGO</strong>。</p>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">最强路线制定者</div>
+            <div class="value">NVDA / AVGO</div>
+            <div class="hint">决定 CPO 平台、供应商资格和采用节奏</div>
+          </div>
+          <div class="kpi">
+            <div class="label">最纯上市暴露</div>
+            <div class="value">LITE / COHR</div>
+            <div class="hint">高功率 InP 激光与 ELSFP 产能最直接</div>
+          </div>
+          <div class="kpi">
+            <div class="label">关键物理瓶颈</div>
+            <div class="value">350-400 mW</div>
+            <div class="hint">Lumentum/Coherent 已披露 UHP 或 400 mW CW 路线</div>
+          </div>
+          <div class="kpi">
+            <div class="label">最大证据缺口</div>
+            <div class="value">订单拆分</div>
+            <div class="hint">供应商级 ELSFP 收入、毛利和交付节奏仍不透明</div>
+          </div>
+        </div>
+      </header>
+
+      <section id="bottleneck">
+        <h2>瓶颈到底在哪里</h2>
+        <div class="callout">
+          CPO 外置激光的卡点不是“能不能做一个光源 demo”，而是系统能不能在高温、低损耗、可维护、可量产、可多源供应的条件下，把稳定光功率送到 ASIC 周围的光引擎。ELSFP 之所以重要，是它把高热、高失效率、高维护复杂度的激光器从封装内部拿到前面板，变成可现场替换的模块。
+        </div>
+        <div class="grid-3">
+          <div class="mini">
+            <strong>1. 功耗预算</strong>
+            激光器输出功率不是终点。光经过隔离、分光、rear blindmate、PM fiber、FAU、耦合器、温度和老化裕量后，留给调制器/接收链路的余量才决定系统能否可靠运行。
+          </div>
+          <div class="mini">
+            <strong>2. Blindmate 与热插拔</strong>
+            OIF ELSFP 把外置激光放在前面板，后端用多光纤 blind-mate optical connector。好处是现场替换和眼安全，难点是反复插拔、低损耗、对准和机械公差。
+          </div>
+          <div class="mini">
+            <strong>3. 量产与资格认证</strong>
+            激光、连接器和内部光纤不是单点产品，必须被 NVIDIA/Broadcom 等路线制定者认证，并在 CPO 系统内通过长期可靠性、热管理和服务流程验证。
+          </div>
+        </div>
+
+        <h3>瓶颈层级</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>层级</th>
+                <th>卡住什么</th>
+                <th>谁更接近控制点</th>
+                <th>为什么不只是光模块主题</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>路线制定 / 资格门</td>
+                <td>CPO 是否进入量产、用哪种 ELS/ELSFP 架构、供应商如何认证</td>
+                <td>NVDA, AVGO</td>
+                <td>它们决定系统架构和供应商资格，不只是受益者</td>
+              </tr>
+              <tr>
+                <td>高功率 InP CW 激光</td>
+                <td>350-400 mW 级稳定光功率、温度、噪声、可靠性和产能</td>
+                <td>LITE, COHR, AAOI, Furukawa</td>
+                <td>这是 CPO 光功率预算的核心输入</td>
+              </tr>
+              <tr>
+                <td>Blindmate / cage / connector</td>
+                <td>低插损、可热插拔、眼安全、机械公差和服务流程</td>
+                <td>SENKO, Molex, TE, FIT, Corning</td>
+                <td>服务性决定客户是否愿意把激光外置并规模部署</td>
+              </tr>
+              <tr>
+                <td>PM fiber / FAU / 内部布线</td>
+                <td>面板到芯片的高密度光路、插损、弯曲半径、偏振和良率</td>
+                <td>Corning, Sumitomo, SENKO, TSMC/SPIL</td>
+                <td>内部连接损耗会直接吃掉激光功率预算</td>
+              </tr>
+              <tr>
+                <td>量产集成</td>
+                <td>光引擎、封装、测试、组装、系统可靠性和供应链爬坡</td>
+                <td>Fabrinet, TSMC, SPIL, Delta, Twinstar</td>
+                <td>demo 到 AI 集群出货之间仍有制造良率和资格门</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="route-map">
+        <h2>路线稀缺图</h2>
+        <p>下面这张图按“谁设置路线、谁控制容量、谁负责盲插服务性、谁负责量产集成”组织，而不是按股票热度组织。</p>
+        <div class="svg-box">
+          <svg width="1040" height="420" viewBox="0 0 1040 420" role="img" aria-label="CPO ELSFP route scarcity map">
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#6b7280"></path>
+              </marker>
+              <style>
+                .node { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.4; }
+                .node-strong { fill: #eef7f5; stroke: #0f766e; stroke-width: 2; }
+                .node-mid { fill: #f0f6ff; stroke: #2868a8; stroke-width: 1.8; }
+                .node-warn { fill: #fff7ed; stroke: #b7791f; stroke-width: 1.8; }
+                .label { fill: #18202a; font-size: 14px; font-weight: 800; }
+                .small { fill: #647080; font-size: 12px; }
+                .edge { stroke: #6b7280; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+              </style>
+            </defs>
+            <rect x="30" y="42" width="210" height="86" rx="8" class="node-strong"></rect>
+            <text x="48" y="76" class="label">路线制定者</text>
+            <text x="48" y="101" class="small">NVDA / AVGO</text>
+            <text x="48" y="119" class="small">平台、资格、采购承诺</text>
+
+            <rect x="300" y="30" width="230" height="110" rx="8" class="node-strong"></rect>
+            <text x="318" y="64" class="label">高功率 InP CW 激光</text>
+            <text x="318" y="89" class="small">LITE / COHR / AAOI / Furukawa</text>
+            <text x="318" y="107" class="small">350-400 mW、噪声、温度、可靠性</text>
+
+            <rect x="600" y="30" width="210" height="110" rx="8" class="node-mid"></rect>
+            <text x="618" y="64" class="label">ELSFP 模块</text>
+            <text x="618" y="89" class="small">前面板、热插拔、CMIS</text>
+            <text x="618" y="107" class="small">可维护光源</text>
+
+            <rect x="850" y="42" width="160" height="86" rx="8" class="node-warn"></rect>
+            <text x="868" y="76" class="label">CPO 光引擎</text>
+            <text x="868" y="101" class="small">ASIC 周围 SiPh</text>
+            <text x="868" y="119" class="small">功耗/带宽约束</text>
+
+            <rect x="300" y="214" width="230" height="110" rx="8" class="node-mid"></rect>
+            <text x="318" y="248" class="label">Blindmate / cage / connector</text>
+            <text x="318" y="273" class="small">SENKO / Molex / TE / FIT</text>
+            <text x="318" y="291" class="small">插损、眼安全、可替换性</text>
+
+            <rect x="600" y="214" width="210" height="110" rx="8" class="node-mid"></rect>
+            <text x="618" y="248" class="label">PM fiber / FAU / harness</text>
+            <text x="618" y="273" class="small">Corning / Sumitomo</text>
+            <text x="618" y="291" class="small">内部布线与对准良率</text>
+
+            <rect x="850" y="214" width="160" height="110" rx="8" class="node"></rect>
+            <text x="868" y="248" class="label">量产集成</text>
+            <text x="868" y="273" class="small">Fabrinet / TSMC / SPIL</text>
+            <text x="868" y="291" class="small">测试、封装、组装</text>
+
+            <path d="M240 85 C260 85 278 85 300 85" class="edge"></path>
+            <path d="M530 85 C552 85 574 85 600 85" class="edge"></path>
+            <path d="M810 85 C828 85 836 85 850 85" class="edge"></path>
+            <path d="M240 100 C270 160 278 230 300 260" class="edge"></path>
+            <path d="M530 268 C552 268 574 268 600 268" class="edge"></path>
+            <path d="M810 268 C828 268 836 268 850 268" class="edge"></path>
+            <path d="M705 214 C735 170 790 132 850 106" class="edge"></path>
+
+            <text x="30" y="374" class="small">读法：路线制定者决定架构与资格，激光供应商控制功率预算，blindmate/内部光连接决定服务性和损耗，集成平台决定能否从样品变成规模出货。</text>
+          </svg>
+        </div>
+      </section>
+
+      <section id="route-ranking">
+        <h2>路线稀缺 A/B/C/D 排名</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>排名</th>
+                <th>公司</th>
+                <th>Ticker</th>
+                <th>角色</th>
+                <th>路线分</th>
+                <th>为什么卡路线</th>
+                <th>缺口</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="tag a">A</span></td><td>1</td><td>NVIDIA</td><td>NVDA</td><td>route setter</td><td class="score">95</td><td>通过 Spectrum-X/Quantum-X Photonics 决定 CPO 平台和供应商资格，并直接锁定激光/连接容量。</td><td>供应商级 ELSFP 交付量未披露</td></tr>
+              <tr><td><span class="tag a">A</span></td><td>2</td><td>Broadcom</td><td>AVGO</td><td>route setter</td><td class="score">92</td><td>TH5/TH6 CPO 交换芯片路线推动 field-replaceable ELSFP 生态。</td><td>终端客户订单和 CPO 收入拆分</td></tr>
+              <tr><td><span class="tag a">A</span></td><td>3</td><td>Lumentum</td><td>LITE</td><td>capacity controller</td><td class="score">87</td><td>UHP InP 激光和 ELSFP 模块，且有 NVIDIA 多年采购承诺和产能权。</td><td>ELSFP 收入/毛利拆分</td></tr>
+              <tr><td><span class="tag a">A</span></td><td>4</td><td>Coherent</td><td>COHR</td><td>capacity controller</td><td class="score">85</td><td>400 mW CW laser、InP 产能扩张和 NVIDIA 采购/容量协议。</td><td>Q3 2026 量产转换证据</td></tr>
+              <tr><td><span class="tag b">B</span></td><td>5</td><td>Corning</td><td>GLW</td><td>critical material</td><td class="score">76</td><td>PM fiber、FAU、连接器和 AI optical connectivity 扩产会影响损耗和量产能力。</td><td>CPO 专项收入和份额</td></tr>
+              <tr><td><span class="tag b">B</span></td><td>6</td><td>Furukawa Electric</td><td>5801.T</td><td>critical material</td><td class="score">67</td><td>16 通道 blindmate ELS 命中外置激光和可维护性。</td><td>商业化和客户更新</td></tr>
+              <tr><td><span class="tag b">B</span></td><td>7</td><td>Applied Optoelectronics</td><td>AAOI</td><td>critical material</td><td class="score">66</td><td>25 dBm / 400 mW ELSFP demo 直接映射功率预算。</td><td>客户认证和批量订单</td></tr>
+              <tr><td><span class="tag b">B</span></td><td>8</td><td>TE Connectivity</td><td>TEL</td><td>critical material</td><td class="score">62</td><td>OIF-compliant ELSFP connector/cage 对应 blindmate 与热插拔。</td><td>平台 wins 与收入</td></tr>
+              <tr><td><span class="tag c">C</span></td><td>9</td><td>Fabrinet</td><td>FN</td><td>integration platform</td><td class="score">57</td><td>光学制造平台和 NVIDIA partner，但 CPO/ELSFP 内容未完全披露。</td><td>具体项目分配</td></tr>
+              <tr><td><span class="tag c">C</span></td><td>10</td><td>Marvell</td><td>MRVL</td><td>financial proxy</td><td class="score">56</td><td>AI interconnect 代理，直接外置激光/盲插控制证据不足。</td><td>直接 ELSFP 角色</td></tr>
+              <tr><td><span class="tag c">C</span></td><td>11</td><td>MACOM</td><td>MTSI</td><td>critical material</td><td class="score">44</td><td>相邻 CW laser/光器件暴露，但不是已验证高功率 ELSFP 控制点。</td><td>高功率 ELSFP 与订单</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="stock-ranking">
+        <h2>股票候选 A/B/C/D 排名</h2>
+        <p>股票排序只看“公开市场能否表达瓶颈暴露”。所以 NVIDIA/Broadcom 虽然路线权很强，但股票暴露被更大的 AI 计算、软件或广泛半导体业务稀释；Lumentum/Coherent 则更贴近外置激光产能本身。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>排名</th>
+                <th>公司</th>
+                <th>Ticker</th>
+                <th>股票分</th>
+                <th>股票视角理由</th>
+                <th>不能升级的证据缺口</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="tag a">A</span></td><td>1</td><td>Lumentum</td><td>LITE</td><td class="score">89</td><td>最干净的公开市场高功率 CPO laser / ELSFP 产能暴露，且有 NVIDIA multibillion purchase commitment 和 $2B 投资。</td><td>ELSFP 收入/毛利拆分</td></tr>
+              <tr><td><span class="tag a">A</span></td><td>2</td><td>Coherent</td><td>COHR</td><td class="score">84</td><td>直接 InP CW laser 产能路线，NVIDIA 协议和 400 mW sampling 支撑。</td><td>400 mW 产品量产转换和 CPO 经济性</td></tr>
+              <tr><td><span class="tag b">B</span></td><td>3</td><td>Broadcom</td><td>AVGO</td><td class="score">70</td><td>直接 CPO switch route setter，但软件和广泛半导体暴露稀释。</td><td>CPO 收入/订单拆分</td></tr>
+              <tr><td><span class="tag b">B</span></td><td>4</td><td>NVIDIA</td><td>NVDA</td><td class="score">68</td><td>最强路线 gatekeeper 和采购方，但不是激光供应商经济性。</td><td>CPO 对网络业务的贡献</td></tr>
+              <tr><td><span class="tag b">B</span></td><td>5</td><td>Corning</td><td>GLW</td><td class="score">67</td><td>被 NVIDIA/Broadcom 点名的光连接和 fiber 扩产供应商。</td><td>CPO 专项收入/份额</td></tr>
+              <tr><td><span class="tag b">B</span></td><td>6</td><td>Fabrinet</td><td>FN</td><td class="score">63</td><td>AI 光制造平台代理，若 CPO 模块量产会受益。</td><td>CPO/ELSFP 项目分配</td></tr>
+              <tr><td><span class="tag c">C</span></td><td>7</td><td>Applied Optoelectronics</td><td>AAOI</td><td class="score">58</td><td>ELSFP demo 直接，但客户/订单证据不足。</td><td>命名认证或批量订单</td></tr>
+              <tr><td><span class="tag c">C</span></td><td>8</td><td>Marvell</td><td>MRVL</td><td class="score">55</td><td>AI interconnect 代理，不是 ELSFP bottleneck controller。</td><td>直接 CPO 外置激光产品角色</td></tr>
+              <tr><td><span class="tag c">C</span></td><td>9</td><td>TE Connectivity</td><td>TEL</td><td class="score">53</td><td>连接器产品直接，但订单和财务翻译弱。</td><td>平台/客户 win 和收入</td></tr>
+              <tr><td><span class="tag c">C</span></td><td>10</td><td>MACOM</td><td>MTSI</td><td class="score">46</td><td>相邻 photonics/laser 暴露，直接 ELSFP 证据不足。</td><td>高功率 ELSFP 模块和客户订单</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="charts">
+        <h2>图表视图</h2>
+        <div class="grid-2">
+          <div class="mini">
+            <h3>路线稀缺分</h3>
+            <div class="bar-list">
+              <div class="bar-row"><span>NVDA</span><div class="bar-track"><div class="bar" style="width:95%"></div></div><span>95</span></div>
+              <div class="bar-row"><span>AVGO</span><div class="bar-track"><div class="bar" style="width:92%"></div></div><span>92</span></div>
+              <div class="bar-row"><span>LITE</span><div class="bar-track"><div class="bar" style="width:87%"></div></div><span>87</span></div>
+              <div class="bar-row"><span>COHR</span><div class="bar-track"><div class="bar" style="width:85%"></div></div><span>85</span></div>
+              <div class="bar-row"><span>GLW</span><div class="bar-track"><div class="bar" style="width:76%"></div></div><span>76</span></div>
+              <div class="bar-row"><span>AAOI</span><div class="bar-track"><div class="bar" style="width:66%"></div></div><span>66</span></div>
+              <div class="bar-row"><span>TEL</span><div class="bar-track"><div class="bar" style="width:62%"></div></div><span>62</span></div>
+              <div class="bar-row"><span>FN</span><div class="bar-track"><div class="bar" style="width:57%"></div></div><span>57</span></div>
+              <div class="bar-row"><span>MRVL</span><div class="bar-track"><div class="bar" style="width:56%"></div></div><span>56</span></div>
+              <div class="bar-row"><span>MTSI</span><div class="bar-track"><div class="bar" style="width:44%"></div></div><span>44</span></div>
+            </div>
+          </div>
+          <div class="mini">
+            <h3>路线稀缺 vs 股票可表达性</h3>
+            <div class="svg-box" style="margin-top:10px">
+              <svg width="560" height="360" viewBox="0 0 560 360" role="img" aria-label="route scarcity versus investability">
+                <rect x="50" y="24" width="470" height="280" fill="#fff" stroke="#d9e0e8"></rect>
+                <line x1="50" y1="304" x2="520" y2="304" stroke="#647080"></line>
+                <line x1="50" y1="304" x2="50" y2="24" stroke="#647080"></line>
+                <text x="185" y="342" font-size="12" fill="#647080">路线稀缺分</text>
+                <text x="8" y="166" font-size="12" fill="#647080" transform="rotate(-90 18 166)">股票可表达性分</text>
+                <line x1="50" y1="80" x2="520" y2="80" stroke="#e5e7eb"></line>
+                <line x1="426" y1="24" x2="426" y2="304" stroke="#e5e7eb"></line>
+                <text x="432" y="44" font-size="12" fill="#647080">高路线稀缺</text>
+                <text x="58" y="75" font-size="12" fill="#647080">高股票表达</text>
+                <g font-size="11" font-weight="800">
+                  <circle cx="496" cy="114" r="7" fill="#6b5fb5"></circle><text x="507" y="118">NVDA</text>
+                  <circle cx="482" cy="108" r="7" fill="#2868a8"></circle><text x="493" y="112">AVGO</text>
+                  <circle cx="459" cy="55" r="8" fill="#2f8f46"></circle><text x="470" y="59">LITE</text>
+                  <circle cx="450" cy="71" r="8" fill="#2f8f46"></circle><text x="461" y="75">COHR</text>
+                  <circle cx="408" cy="117" r="7" fill="#2868a8"></circle><text x="419" y="121">GLW</text>
+                  <circle cx="361" cy="146" r="7" fill="#b7791f"></circle><text x="372" y="150">AAOI</text>
+                  <circle cx="342" cy="161" r="6" fill="#b7791f"></circle><text x="353" y="165">TEL</text>
+                  <circle cx="319" cy="131" r="7" fill="#2868a8"></circle><text x="330" y="135">FN</text>
+                  <circle cx="314" cy="154" r="6" fill="#b7791f"></circle><text x="325" y="158">MRVL</text>
+                  <circle cx="258" cy="183" r="6" fill="#b7791f"></circle><text x="269" y="187">MTSI</text>
+                </g>
+              </svg>
+            </div>
+            <p class="footnote">右上角最好：路线重要且上市暴露干净。NVDA/AVGO 靠右但没有最靠上，原因是股票暴露被更大业务稀释。</p>
+          </div>
+        </div>
+
+        <h3>证据强度热力图</h3>
+        <div class="proof-grid">
+          <div class="proof"><span class="dot good"></span><strong>LITE</strong><br>产品、客户/订单、产能协议强；收入/毛利拆分缺失。</div>
+          <div class="proof"><span class="dot good"></span><strong>COHR</strong><br>400 mW 产品和 NVIDIA 协议强；等待 Q3 2026 量产转换。</div>
+          <div class="proof"><span class="dot good"></span><strong>AVGO</strong><br>CPO 平台路线强；订单和收入拆分弱。</div>
+          <div class="proof"><span class="dot mid"></span><strong>GLW</strong><br>连接能力和扩产强；CPO 专项财务弱。</div>
+          <div class="proof"><span class="dot weak"></span><strong>AAOI/TEL</strong><br>产品 mapping 有，但客户/订单证据未过 A/B 上限。</div>
+        </div>
+      </section>
+
+      <section id="orders">
+        <h2>订单、量产与关键时间线</h2>
+        <p>这一段是最容易误读的地方：CPO 产业链里“展示、sample、volume production、strategic purchase commitment、actual revenue”不是同一层证据。下面按证据强弱拆开。</p>
+        <div class="timeline">
+          <div class="event">
+            <div class="event-date">2023-08-08</div>
+            <div><strong>OIF ELSFP IA 发布。</strong> 明确前面板外置激光、hot-swap field replacement、rear multi-fiber blind-mate optical connector、机械/热/电/光参数和功率/光纤配置范围。意义：服务性与多源标准化从“想法”变成公开实施协议。</div>
+          </div>
+          <div class="event">
+            <div class="event-date">2024-03-27</div>
+            <div><strong>Furukawa 宣布 100 mW x 16-channel blindmate ELS。</strong> 基于 OIF ELSFP，计划 2024 年 4 月起提供样品、FY2025 商业化。意义：日本供应链有直接 blindmate ELS 技术路线，但当前订单/量产证明还需更新。</div>
+          </div>
+          <div class="event">
+            <div class="event-date">2025-05</div>
+            <div><strong>Broadcom 第三代 CPO 和 TH5-Bailly 生态披露。</strong> 公开材料指向 CPO 进入 volume-production 语境，并提到 Corning、FIT、Delta、Twinstar 等合作进展。意义：AVGO 是真实路线 setter，不只是概念受益者。</div>
+          </div>
+          <div class="event">
+            <div class="event-date">2025-09-25</div>
+            <div><strong>Coherent 400 mW CW lasers sampling。</strong> 公司披露 1311 nm、400 mW 以上、55°C、低噪声，工程样品面向 select customers，预计 Q3 2026 volume production 和 general availability。意义：COHR 已从路线 proof 走到量产前门槛。</div>
+          </div>
+          <div class="event">
+            <div class="event-date">2026-03</div>
+            <div><strong>NVIDIA 与 Lumentum / Coherent 分别签署战略协议。</strong> 两份协议都包含 NVIDIA 的 multibillion purchase commitment、future capacity access rights 和各 $2B 投资。意义：这是当前最硬的订单/产能证据，支撑 LITE 和 COHR 的股票等级。</div>
+          </div>
+          <div class="event">
+            <div class="event-date">2026-03</div>
+            <div><strong>AOI 展示 25 dBm / 400 mW ELSFP。</strong> 面向 6.4T OBO demonstration。意义：AAOI 技术 mapping 很直接，但还不是同等级订单证据。</div>
+          </div>
+          <div class="event">
+            <div class="event-date">2026-05-06</div>
+            <div><strong>NVIDIA 与 Corning 长期 partnership。</strong> Corning 将美国 optical connectivity 产能提高 10 倍、fiber 产能提高 50% 以上。意义：GLW 的瓶颈点不是激光，而是内部光连接和产能爬坡。</div>
+          </div>
+          <div class="event">
+            <div class="event-date">2026-07-02</div>
+            <div><strong>当前研究截面。</strong> LITE/COHR 的订单/产能证据最强；AVGO/NVDA 的路线权最强；连接器/盲插层的公开订单证据仍比激光层弱。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="companies">
+        <h2>这些股票分别做什么</h2>
+        <div class="company-grid">
+          <article class="company">
+            <h3>Lumentum <span class="tag a">LITE</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>UHP InP CW lasers 和 ELSFP external laser source modules，用于 CPO 光引擎集中供光。</dd>
+              <dt>瓶颈位置</dt><dd>高功率激光和 ELSFP 模块容量，是光功率预算核心输入。</dd>
+              <dt>订单量产</dt><dd>NVIDIA 协议包含 multibillion purchase commitment、capacity access rights 和 $2B 投资；产品页披露 up to 350 mW at 50°C 的 UHP laser。</dd>
+              <dt>股票视角</dt><dd>上市暴露最纯之一，A-tier 候选；主要等待收入/毛利拆分。</dd>
+            </dl>
+          </article>
+
+          <article class="company">
+            <h3>Coherent <span class="tag a">COHR</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>InP CW lasers、400 mW low-noise lasers、硅光/CPO 相关 photonic devices。</dd>
+              <dt>瓶颈位置</dt><dd>控制高功率低噪声激光器和 InP 产能扩张。</dd>
+              <dt>订单量产</dt><dd>NVIDIA 协议包含 multibillion-dollar purchase commitment 和 $2B 投资；400 mW CW laser 已 sampling，预计 Q3 2026 volume production / general availability。</dd>
+              <dt>股票视角</dt><dd>A-tier 候选；风险是量产转换和估值预期已经很高。</dd>
+            </dl>
+          </article>
+
+          <article class="company">
+            <h3>NVIDIA <span class="tag b">NVDA</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>Spectrum-X / Quantum-X Photonics CPO switches、AI networking platform。</dd>
+              <dt>瓶颈位置</dt><dd>最强 route setter 和 qualification gatekeeper，决定外置激光供应商资格和采用节奏。</dd>
+              <dt>订单量产</dt><dd>对 Lumentum、Coherent、Corning 有战略协议/产能安排；产品页列出 CPO 合作生态。</dd>
+              <dt>股票视角</dt><dd>路线权 A，但股票 B：CPO 是 AI compute/networking 大故事的一部分，不是纯 laser exposure。</dd>
+            </dl>
+          </article>
+
+          <article class="company">
+            <h3>Broadcom <span class="tag b">AVGO</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>Tomahawk/Bailly/Davisson CPO switching silicon and optical platform。</dd>
+              <dt>瓶颈位置</dt><dd>与 NVIDIA 并列路线制定者，定义 TH5/TH6 CPO 和 field-replaceable ELSFP 路线。</dd>
+              <dt>订单量产</dt><dd>公开 CPO 平台与伙伴进展；客户级订单和 CPO 收入拆分未充分披露。</dd>
+              <dt>股票视角</dt><dd>B-tier：路线强、公司太大且业务稀释。</dd>
+            </dl>
+          </article>
+
+          <article class="company">
+            <h3>Corning <span class="tag b">GLW</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>光纤、连接器、PM fiber、FAU、AI optical connectivity。</dd>
+              <dt>瓶颈位置</dt><dd>低损耗内部光连接会吃掉或释放激光功率预算，且量产扩张难度高。</dd>
+              <dt>订单量产</dt><dd>NVIDIA partnership 指向 optical connectivity 产能 10x、fiber 产能 50%+；Broadcom 合作材料指向 CPO 光组件。</dd>
+              <dt>股票视角</dt><dd>B-tier：证据强但 CPO 收入纯度不高。</dd>
+            </dl>
+          </article>
+
+          <article class="company">
+            <h3>Applied Optoelectronics <span class="tag c">AAOI</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>数据中心光器件/光模块，展示 25 dBm / 400 mW ELSFP。</dd>
+              <dt>瓶颈位置</dt><dd>如果拿到认证，技术上直接打中 ELSFP power budget。</dd>
+              <dt>订单量产</dt><dd>ELSFP 当前为 OFC 2026 showcase 证据；Q1 2026 结果中更强的是 800G 出货/产能。</dd>
+              <dt>股票视角</dt><dd>C-tier：弹性可能大，但缺少 ELSFP 命名客户和量产订单。</dd>
+            </dl>
+          </article>
+
+          <article class="company">
+            <h3>TE Connectivity <span class="tag c">TEL</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>ELSFP connector and cage，高速连接器与 cage 供应商。</dd>
+              <dt>瓶颈位置</dt><dd>blindmate、hot-swap、眼安全和机械可靠性。</dd>
+              <dt>订单量产</dt><dd>产品 proof 明确，但缺命名 CPO 平台 wins 和财务翻译。</dd>
+              <dt>股票视角</dt><dd>C-tier：路线相关但股票暴露被广泛连接器业务稀释。</dd>
+            </dl>
+          </article>
+
+          <article class="company">
+            <h3>Fabrinet <span class="tag b">FN</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>光通信制造平台，NVIDIA CPO 生态伙伴之一。</dd>
+              <dt>瓶颈位置</dt><dd>可能成为 CPO/硅光模块量产集成和良率节点。</dd>
+              <dt>订单量产</dt><dd>公司业绩显示 AI/datacom 强，但 CPO/ELSFP 指定项目仍不透明。</dd>
+              <dt>股票视角</dt><dd>B-tier 代理：制造放量受益，瓶颈控制权不如激光供应商。</dd>
+            </dl>
+          </article>
+
+          <article class="company">
+            <h3>Marvell <span class="tag c">MRVL</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>AI custom silicon、DSP/interconnect、网络芯片相关平台。</dd>
+              <dt>瓶颈位置</dt><dd>AI 光互连代理，但这次没有验证其控制 ELSFP 激光或 blindmate。</dd>
+              <dt>订单量产</dt><dd>需要直接 CPO external laser / ELSFP 角色披露才能升级。</dd>
+              <dt>股票视角</dt><dd>C-tier：主题相关，瓶颈不够直接。</dd>
+            </dl>
+          </article>
+
+          <article class="company">
+            <h3>MACOM <span class="tag c">MTSI</span></h3>
+            <dl>
+              <dt>做什么</dt><dd>photonic components、CW lasers、RF/analog components。</dd>
+              <dt>瓶颈位置</dt><dd>与激光/光器件相邻，但当前证据偏 800G/1.6T 模块 CW laser，不是高功率 ELSFP。</dd>
+              <dt>订单量产</dt><dd>OFC 2026 展示有价值；缺 CPO ELSFP 客户/订单。</dd>
+              <dt>股票视角</dt><dd>C-tier：保留跟踪，不作为主线。</dd>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section id="gaps">
+        <h2>缺口、反方理由与下一步</h2>
+        <div class="grid-2">
+          <div>
+            <h3>不能忽视的证据缺口</h3>
+            <ul>
+              <li>供应商级 ELSFP 收入、毛利、ASP 和出货节奏仍未充分披露。</li>
+              <li>连接器/cage/blindmate 层的公开订单证据弱于激光层。</li>
+              <li>私有或非美国供应商可能卡住更细的连接器/FAU/组装路线，股票表达不干净。</li>
+              <li>AOI、TE、MACOM、Marvell、Fabrinet 都需要更直接的客户或量产 proof 才能升级。</li>
+            </ul>
+          </div>
+          <div>
+            <h3>反方理由</h3>
+            <ul>
+              <li>高质量 pluggables、LPO/NPO 或其他网络拓扑可能延缓 CPO 大规模采用。</li>
+              <li>CPO 服务流程复杂，客户可能要求更长现场可靠性数据。</li>
+              <li>激光产能扩张可能降低稀缺性，同时带来 capex 和毛利压力。</li>
+              <li>当前市场对 AI 光学链条预期很高，执行任何滑坡都会放大波动。</li>
+            </ul>
+          </div>
+        </div>
+        <h3>下一步研究动作</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>对象</th>
+                <th>下一步核验</th>
+                <th>升级条件</th>
+                <th>降级条件</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>LITE</td><td>Datacom/CPO laser 收入、新 fab、NVIDIA shipment、毛利</td><td>ELSFP 收入或出货节奏披露</td><td>产能爬坡滑坡或承诺未转收入</td></tr>
+              <tr><td>COHR</td><td>Q3 2026 400 mW CW laser 量产、Sherman InP fab</td><td>sampling 转 volume revenue</td><td>量产延后或 capex 拖累利润</td></tr>
+              <tr><td>AVGO</td><td>TH6-Davisson 客户采用、CPO partner shipment</td><td>CPO SKU 在客户系统中可见</td><td>CPO 仍停留在少数高端部署</td></tr>
+              <tr><td>GLW</td><td>Optical Communications 增速、AI capacity booking</td><td>AI optical connectivity 进入明确收入加速</td><td>扩产只是宽泛 fiber 需求</td></tr>
+              <tr><td>AAOI</td><td>25 dBm ELSFP 是否客户认证</td><td>命名 hyperscaler 或 CPO 平台订单</td><td>ELSFP 长期停留在 demo</td></tr>
+              <tr><td>TEL/SENKO/Molex/FIT</td><td>ELSFP connector/cage award 和平台认证</td><td>公开 production win 和数量</td><td>份额碎片化且经济性太小</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sources">
+        <h2>主要证据来源</h2>
+        <ul class="source-list">
+          <li><a href="https://www.oiforum.com/oif-announces-external-laser-small-form-factor-pluggable-elsfp-implementation-agreement-paving-the-way-for-advancements-in-co-packaged-optics-applications/">OIF ELSFP IA announcement</a></li>
+          <li><a href="https://www.oiforum.com/wp-content/uploads/OIF-ELSFP-01.0.pdf">OIF ELSFP Implementation Agreement PDF</a></li>
+          <li><a href="https://www.nvidia.com/en-us/networking/products/silicon-photonics/">NVIDIA Silicon Photonics / CPO product page</a></li>
+          <li><a href="https://developer.nvidia.com/blog/how-industry-collaboration-fosters-nvidia-co-packaged-optics/">NVIDIA CPO technical collaboration blog</a></li>
+          <li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-strategic-partnership-with-lumentum-to-develop-state-of-the-art-optics-technology">NVIDIA and Lumentum strategic partnership</a></li>
+          <li><a href="https://nvidianews.nvidia.com/news/nvidia-and-coherent-announce-strategic-partnership-to-develop-optics-technology-to-scale-next-generation-data-center-architecture">NVIDIA and Coherent strategic partnership</a></li>
+          <li><a href="https://nvidianews.nvidia.com/news/nvidia-and-corning-announce-long-term-partnership-to-strengthen-us-manufacturing-for-ai-infrastructure">NVIDIA and Corning long-term partnership</a></li>
+          <li><a href="https://www.lumentum.com/en/products/data-center/cw-lasers/uhp-lasers-cpo">Lumentum UHP Laser Sources for CPO</a></li>
+          <li><a href="https://www.lumentum.com/en/products/external-laser-source-els-module-ultra-high-power-laser">Lumentum ELSFP-350 module</a></li>
+          <li><a href="https://www.coherent.com/news/press-releases/coherent-samples-low-noise-400mw-cw-lasers">Coherent 400 mW CW laser sampling</a></li>
+          <li><a href="https://investors.broadcom.com/news-releases/news-release-details/broadcom-announces-third-generation-co-packaged-optics-cpo">Broadcom third-generation CPO</a></li>
+          <li><a href="https://investors.broadcom.com/news-releases/news-release-details/broadcom-announces-tomahawkr-6-davisson-industrys-first-1024">Broadcom TH6-Davisson CPO</a></li>
+          <li><a href="https://www.corning.com/worldwide/en/about-us/news-events/news-releases/2025/05/corning-collaborates-with-broadcom-to-accelerate-ai-data-center-processing-capacity.html">Corning and Broadcom CPO collaboration</a></li>
+          <li><a href="https://investors.ao-inc.com/news-releases/news-release-details/aoi-showcases-25dbm-ultra-high-power-elsfp-foundation-next-gen">AOI 25 dBm ultra-high-power ELSFP</a></li>
+          <li><a href="https://www.te.com/en/products/connectors/high-speed-pluggable-io-connectors-and-cages/intersection/elsfp.html">TE Connectivity ELSFP connector and cage</a></li>
+          <li><a href="https://www.senko.com/elsfp-connector/">SENKO ELSFP connector</a></li>
+          <li><a href="https://www.molex.com/en-us/products/optical-solutions/elsfp-interconnect-system">Molex ELSFP interconnect system</a></li>
+          <li><a href="https://www.furukawaelectric.com/en/release/2024/comm_20240327.html">Furukawa Electric blindmate ELS</a></li>
+          <li><a href="https://www.macom.com/updates/news/2026/macom-to-showcase-innovative-connectivity-solutions-at-ofc-2026">MACOM OFC 2026 connectivity showcase</a></li>
+          <li><a href="https://investor.fabrinet.com/news-releases/news-release-details/fabrinet-announces-third-quarter-fiscal-year-2026-financial">Fabrinet fiscal Q3 2026 results</a></li>
+        </ul>
+        <p class="footnote">市场价格和市值为 2026-07-02 附近的实时数据截面，只用于估值和预期背景，不用于给出买卖、仓位或交易时点建议。</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoCE/IB 拥塞、Collective 遥测与有效 GPU 利用率：瓶颈股票筛选报告</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --paper: #ffffff;
+      --ink: #172033;
+      --muted: #627084;
+      --line: #dce3ee;
+      --blue: #2454a6;
+      --cyan: #0e7c86;
+      --green: #14804a;
+      --amber: #a35f00;
+      --red: #b23636;
+      --slate: #233044;
+      --soft-blue: #eaf1ff;
+      --soft-cyan: #e8f7f8;
+      --soft-green: #e9f7ef;
+      --soft-amber: #fff3dd;
+      --shadow: 0 16px 40px rgba(30, 48, 78, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(36,84,166,0.08), rgba(14,124,134,0.05) 36%, rgba(246,248,251,1) 72%),
+        var(--bg);
+      letter-spacing: 0;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px 20px;
+      background: #101a2b;
+      color: #eef4ff;
+      overflow: auto;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+    aside .brand { font-size: 18px; font-weight: 800; line-height: 1.25; margin-bottom: 8px; }
+    aside .meta { color: #aebed6; font-size: 12px; line-height: 1.6; margin-bottom: 24px; }
+    nav a {
+      display: block;
+      color: #dce8ff;
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      margin: 2px 0;
+    }
+    nav a:hover { background: rgba(255,255,255,0.09); text-decoration: none; }
+    main { width: 100%; padding: 32px; }
+    .container { max-width: 1240px; margin: 0 auto; }
+    .hero {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 34px;
+      overflow: hidden;
+    }
+    .eyebrow { color: var(--cyan); font-weight: 800; font-size: 13px; text-transform: uppercase; }
+    h1 { margin: 10px 0 14px; font-size: clamp(30px, 4vw, 54px); line-height: 1.05; letter-spacing: 0; }
+    h2 { margin: 0 0 16px; font-size: 28px; letter-spacing: 0; }
+    h3 { margin: 0 0 10px; font-size: 18px; letter-spacing: 0; }
+    p { line-height: 1.75; margin: 0 0 12px; }
+    .lead { color: #35445a; font-size: 18px; max-width: 960px; }
+    .note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: var(--soft-blue);
+      border: 1px solid #cfe0ff;
+      border-radius: 8px;
+      color: #22375e;
+      line-height: 1.65;
+    }
+    section {
+      margin-top: 24px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(30, 48, 78, 0.06);
+      padding: 26px;
+    }
+    .grid { display: grid; gap: 16px; }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fbfdff;
+    }
+    .metric b { display: block; font-size: 28px; color: var(--blue); margin-bottom: 4px; }
+    .metric span { color: var(--muted); line-height: 1.5; font-size: 13px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid var(--line);
+      background: #f9fbfe;
+      white-space: nowrap;
+    }
+    .tier-a { color: var(--green); background: var(--soft-green); border-color: #bde8cd; }
+    .tier-b { color: var(--blue); background: var(--soft-blue); border-color: #cfe0ff; }
+    .tier-c { color: var(--amber); background: var(--soft-amber); border-color: #f0d3a1; }
+    .tier-d { color: var(--red); background: #ffecec; border-color: #f0c1c1; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px 9px; vertical-align: top; text-align: left; }
+    th { color: #435068; font-size: 12px; text-transform: uppercase; background: #f8fafd; }
+    tr:last-child td { border-bottom: 0; }
+    .small { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .bar-row { display: grid; grid-template-columns: 132px 1fr 46px; gap: 10px; align-items: center; margin: 9px 0; }
+    .bar-label { font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
+    .bar-track { height: 16px; background: #e9eef6; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--blue)); }
+    .bar-score { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; text-align: right; }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .flow .step {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdff;
+      padding: 16px;
+      min-height: 150px;
+    }
+    .flow .step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -12px;
+      top: 50%;
+      width: 12px;
+      height: 2px;
+      background: var(--line);
+    }
+    .step .num {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--soft-cyan);
+      color: var(--cyan);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdff;
+      padding: 16px;
+    }
+    .card.top { border-top: 4px solid var(--blue); }
+    .card.green { border-top: 4px solid var(--green); }
+    .card.amber { border-top: 4px solid var(--amber); }
+    .card.cyan { border-top: 4px solid var(--cyan); }
+    .two-col { columns: 2; column-gap: 28px; }
+    ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.75; }
+    .quote {
+      border-left: 4px solid var(--cyan);
+      padding: 12px 14px;
+      background: #f3fbfc;
+      border-radius: 0 8px 8px 0;
+      color: #244a50;
+      line-height: 1.7;
+    }
+    .source-list li { margin-bottom: 8px; }
+    .tagline { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+    .company-detail {
+      display: grid;
+      grid-template-columns: 160px 120px 1fr 1fr;
+      gap: 12px;
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+    }
+    .company-detail:first-child { border-top: 0; padding-top: 0; }
+    .company-detail b { display: block; }
+    .company-detail .role { color: var(--muted); font-size: 13px; }
+    .footer {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 24px 0 8px;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      main { padding: 18px; }
+      .grid.cols-4, .grid.cols-3, .grid.cols-2, .flow { grid-template-columns: 1fr; }
+      .flow .step:not(:last-child)::after { display: none; }
+      .company-detail { grid-template-columns: 1fr; }
+      .two-col { columns: 1; }
+      table { font-size: 13px; }
+      th, td { padding: 8px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <style>
+    .ai-portal-ribbon{position:sticky;top:0;z-index:9999;display:flex;justify-content:center;padding:8px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(20,32,29,.12);backdrop-filter:blur(12px)}
+    .ai-portal-ribbon a{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:8px;background:#167a68;color:#fff!important;text-decoration:none!important;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;box-shadow:0 8px 18px rgba(22,122,104,.18)}
+    .ai-portal-ribbon a:hover{transform:translateY(-1px)}
+  </style>
+  <div class="ai-portal-ribbon"><a href="../index.html">返回 AI 基建 8 个瓶颈研究首页</a></div>
+  <div class="layout">
+    <aside>
+      <div class="brand">AI 网络瓶颈股票筛选</div>
+      <div class="meta">RoCE / InfiniBand 拥塞<br>Collective 遥测<br>有效 GPU 利用率<br>截至 2026-07-02</div>
+      <nav>
+        <a href="#summary">结论</a>
+        <a href="#bottleneck">瓶颈机制</a>
+        <a href="#route-map">路线稀缺图</a>
+        <a href="#charts">图表</a>
+        <a href="#rank-route">路线排名</a>
+        <a href="#rank-stock">股票排名</a>
+        <a href="#companies">公司详解</a>
+        <a href="#orders">订单与量产</a>
+        <a href="#risks">风险与证伪</a>
+        <a href="#sources">证据来源</a>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="container">
+        <header class="hero" id="summary">
+          <div class="eyebrow">Route-scarcity-first screen</div>
+          <h1>RoCE/IB 拥塞、Collective 遥测与有效 GPU 利用率</h1>
+          <p class="lead">当前筛选结论：这个瓶颈不是单个“光模块缺货”故事，而是 <b>AI collective 通信 -> fabric 尾延迟/拥塞 -> 验证与遥测 -> 800G/1.6T 物理交付</b> 的系统瓶颈。路线控制最强的是 NVIDIA 和 Broadcom；股票研究映射更干净的是 Celestica、Credo、AAOI、VIAVI/Keysight 和 Coherent。</p>
+          <div class="tagline">
+            <span class="pill tier-a">路线 A: NVIDIA / Broadcom</span>
+            <span class="pill tier-a">股票 A: Celestica</span>
+            <span class="pill tier-b">高纯度 B: Credo / AAOI / VIAVI</span>
+            <span class="pill tier-c">代理 C: Fabrinet / Semtech</span>
+          </div>
+          <div class="note">本报告是公开资料筛选和轻尽调，不构成买入、卖出、持有、仓位或择时建议。评分用于研究优先级：路线分表示“谁能定义/卡住/验证瓶颈路线”，股票分表示“公开股票是否能较干净地表达这个瓶颈”。</div>
+        </header>
+
+        <section>
+          <div class="grid cols-4">
+            <div class="metric"><b>12</b><span>纳入公司候选，覆盖路线制定者、系统产能、AEC/光互连、测试验证。</span></div>
+            <div class="metric"><b>6</b><span>瓶颈表面：全栈网络、开放以太网、交换 ASIC、系统生产、物理链路、验证。</span></div>
+            <div class="metric"><b>$14.8B</b><span>NVIDIA Q1 FY2027 数据中心网络收入，官方披露同比增长 199%。</span></div>
+            <div class="metric"><b>$1.7B</b><span>Celestica Q1 2026 HPS 收入约 17 亿美元，同比增长 63%。</span></div>
+          </div>
+        </section>
+
+        <section id="bottleneck">
+          <h2>瓶颈机制：为什么网络会吃掉 GPU 利用率</h2>
+          <div class="flow">
+            <div class="step"><div class="num">1</div><h3>GPU 集群变大</h3><p class="small">训练和推理集群从数千卡走向数万/十万卡，网络不再只是“把服务器连起来”，而是决定 job completion time。</p></div>
+            <div class="step"><div class="num">2</div><h3>Collective 通信放大尾延迟</h3><p class="small">All-reduce、all-to-all 等 collective 中，慢节点或拥塞路径会拖住整批 GPU，造成有效利用率下降。</p></div>
+            <div class="step"><div class="num">3</div><h3>RoCE/IB 拥塞控制成为路线选择</h3><p class="small">IB、Spectrum-X、UEC/open Ethernet 的核心差异在于拥塞控制、负载均衡、端点协同和遥测闭环。</p></div>
+            <div class="step"><div class="num">4</div><h3>预部署验证变成资格门槛</h3><p class="small">测试平台需要模拟 RoCEv2、UET、CCL 和 800G/1.6T 线速流量，否则问题会在昂贵集群上线后暴露。</p></div>
+            <div class="step"><div class="num">5</div><h3>物理交付决定爬坡速度</h3><p class="small">交换系统、AEC、光模块、DSP、信号完整性芯片和制造产能决定路线能否量产。</p></div>
+          </div>
+          <div class="quote" style="margin-top:16px;">关键判断：能提升“有效 GPU 利用率”的公司，不一定卖 GPU。它可能卖交换 ASIC、系统集成、AEC/光模块、DSP、信号完整性芯片，或者卖能提前发现 P99/P99.9 尾延迟和拥塞的测试平台。</div>
+        </section>
+
+        <section id="route-map">
+          <h2>路线稀缺图：先排角色，再排股票</h2>
+          <table>
+            <thead><tr><th>角色</th><th>主要公司 / 组织</th><th>为什么会卡路线</th><th>可投资性</th></tr></thead>
+            <tbody>
+              <tr><td>路线制定者</td><td>NVIDIA、Broadcom、Ultra Ethernet Consortium</td><td>决定 IB、Spectrum-X、Tomahawk/Jericho、UEC/open Ethernet 的拥塞控制、遥测、负载均衡和互操作路线。</td><td>NVIDIA、Broadcom 可投资；UEC 不是股票。</td></tr>
+              <tr><td>资格门槛</td><td>云厂商、Arista、VIAVI、Keysight</td><td>谁能证明集群在 RoCEv2/UET/CCL 流量下不掉利用率，谁就更接近部署门槛。</td><td>ANET、VIAV、KEYS。</td></tr>
+              <tr><td>系统产能</td><td>Celestica、Accton、UfiSpace、Fabrinet</td><td>把 ASIC 和光电部件变成可交付的高端交换系统和模块产能。</td><td>CLS、FN；Accton/UfiSpace 为全球补充。</td></tr>
+              <tr><td>物理链路</td><td>Credo、Coherent、AAOI、Marvell、Semtech、Amphenol</td><td>800G/1.6T 时代，功耗、BER、链路 flap、DSP 和信号完整性都会反馈到 GPU 等待时间。</td><td>CRDO、COHR、AAOI、MRVL、SMTC、APH。</td></tr>
+              <tr><td>金融代理</td><td>Cisco、HPE/Juniper、Amphenol</td><td>有相关暴露，但业务太宽或证据链间接，先保留为代理/观察，不进核心高分。</td><td>可投资但稀释。</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="charts">
+          <h2>图表：路线分与股票分分离</h2>
+          <div class="grid cols-2">
+            <div class="card top">
+              <h3>路线稀缺分</h3>
+              <div class="bar-row"><div class="bar-label">NVIDIA</div><div class="bar-track"><div class="bar-fill" style="width:93%"></div></div><div class="bar-score">93</div></div>
+              <div class="bar-row"><div class="bar-label">Broadcom</div><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div><div class="bar-score">88</div></div>
+              <div class="bar-row"><div class="bar-label">Arista</div><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div><div class="bar-score">75</div></div>
+              <div class="bar-row"><div class="bar-label">Celestica</div><div class="bar-track"><div class="bar-fill" style="width:73%"></div></div><div class="bar-score">73</div></div>
+              <div class="bar-row"><div class="bar-label">Credo</div><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><div class="bar-score">72</div></div>
+              <div class="bar-row"><div class="bar-label">VIAVI</div><div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><div class="bar-score">70</div></div>
+              <div class="bar-row"><div class="bar-label">Keysight</div><div class="bar-track"><div class="bar-fill" style="width:68%"></div></div><div class="bar-score">68</div></div>
+              <div class="bar-row"><div class="bar-label">Coherent</div><div class="bar-track"><div class="bar-fill" style="width:66%"></div></div><div class="bar-score">66</div></div>
+            </div>
+            <div class="card green">
+              <h3>股票可研究分</h3>
+              <div class="bar-row"><div class="bar-label">Celestica</div><div class="bar-track"><div class="bar-fill" style="width:83%"></div></div><div class="bar-score">83</div></div>
+              <div class="bar-row"><div class="bar-label">Credo</div><div class="bar-track"><div class="bar-fill" style="width:79%"></div></div><div class="bar-score">79</div></div>
+              <div class="bar-row"><div class="bar-label">AAOI</div><div class="bar-track"><div class="bar-fill" style="width:74%"></div></div><div class="bar-score">74</div></div>
+              <div class="bar-row"><div class="bar-label">VIAVI</div><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><div class="bar-score">72</div></div>
+              <div class="bar-row"><div class="bar-label">Coherent</div><div class="bar-track"><div class="bar-fill" style="width:71%"></div></div><div class="bar-score">71</div></div>
+              <div class="bar-row"><div class="bar-label">Arista</div><div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><div class="bar-score">70</div></div>
+              <div class="bar-row"><div class="bar-label">Keysight</div><div class="bar-track"><div class="bar-fill" style="width:68%"></div></div><div class="bar-score">68</div></div>
+              <div class="bar-row"><div class="bar-label">Marvell</div><div class="bar-track"><div class="bar-fill" style="width:67%"></div></div><div class="bar-score">67</div></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="rank-route">
+          <h2>路线稀缺 A/B/C/D 排名</h2>
+          <table>
+            <thead><tr><th>排名</th><th>Tier</th><th>公司</th><th>Ticker</th><th>角色</th><th>分数</th><th>一句话理由</th><th>缺失证明</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><span class="pill tier-a">A</span></td><td>NVIDIA</td><td>NVDA</td><td>路线制定者</td><td>93</td><td>控制 IB 与 Spectrum-X Ethernet 路线，含拥塞遥测、NCCL 性能和端点协同。</td><td>客户级网络订单拆分。</td></tr>
+              <tr><td>2</td><td><span class="pill tier-a">A</span></td><td>Broadcom</td><td>AVGO</td><td>路线制定者</td><td>88</td><td>Tomahawk/Jericho 是开放 Ethernet AI fabric 的核心 ASIC 路线。</td><td>AI networking-only 收入。</td></tr>
+              <tr><td>3</td><td><span class="pill tier-b">B</span></td><td>Arista</td><td>ANET</td><td>集成平台</td><td>75</td><td>EOS/Etherlink 是 UEC/open Ethernet AI fabric 的平台与资格层。</td><td>AI 集群订单可见度。</td></tr>
+              <tr><td>4</td><td><span class="pill tier-b">B</span></td><td>Celestica</td><td>CLS</td><td>产能控制者</td><td>73</td><td>把 AI Ethernet switch 需求转为可交付系统产能。</td><td>客户名与 1.6T 节奏。</td></tr>
+              <tr><td>5</td><td><span class="pill tier-b">B</span></td><td>Credo</td><td>CRDO</td><td>关键部件</td><td>72</td><td>AEC 降低短距后端网络功耗与链路可靠性瓶颈。</td><td>AEC 替代边界。</td></tr>
+              <tr><td>6</td><td><span class="pill tier-b">B</span></td><td>VIAVI</td><td>VIAV</td><td>测试/验证</td><td>70</td><td>直接验证 RoCEv2/UET/CCL、拥塞控制、P99 尾延迟和 1.6T 流量。</td><td>AI fabric test backlog。</td></tr>
+              <tr><td>7</td><td><span class="pill tier-b">B</span></td><td>Keysight</td><td>KEYS</td><td>测试/验证</td><td>68</td><td>模拟 GPU/RDMA endpoint 与 collective 工作负载，用于预部署资格测试。</td><td>AI test 收入纯度。</td></tr>
+              <tr><td>8</td><td><span class="pill tier-b">B</span></td><td>Coherent</td><td>COHR</td><td>关键部件</td><td>66</td><td>800G/1.6T 光器件、激光器和收发模块支撑 scale-out fabric。</td><td>命名 AI 订单。</td></tr>
+              <tr><td>9</td><td><span class="pill tier-b">B</span></td><td>Applied Optoelectronics</td><td>AAOI</td><td>关键部件</td><td>64</td><td>有 800G hyperscale 订单证据，贴近光模块爬坡。</td><td>量产毛利与复购。</td></tr>
+              <tr><td>10</td><td><span class="pill tier-b">B</span></td><td>Marvell</td><td>MRVL</td><td>关键芯片</td><td>62</td><td>1.6T optical DSP 与数据中心连接芯片是物理链路关键。</td><td>具体平台份额。</td></tr>
+              <tr><td>11</td><td><span class="pill tier-c">C</span></td><td>Fabrinet</td><td>FN</td><td>制造集成</td><td>58</td><td>光模块制造爬坡代理，但路线控制弱。</td><td>客户项目映射。</td></tr>
+              <tr><td>12</td><td><span class="pill tier-c">C</span></td><td>Semtech</td><td>SMTC</td><td>关键部件</td><td>56</td><td>800G/1.6T 信号完整性 IC 有价值，但收入纯度较低。</td><td>数据中心收入拆分。</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="rank-stock">
+          <h2>可投资候选 A/B/C/D 排名</h2>
+          <table>
+            <thead><tr><th>排名</th><th>Tier</th><th>公司</th><th>Ticker</th><th>分数</th><th>股票视角</th><th>为什么没有更高</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><span class="pill tier-a">A</span></td><td>Celestica</td><td>CLS</td><td>83</td><td>最干净地把 AI Ethernet switch 需求转为收入，HPS 收入和全年指引均可验证。</td><td>需要跟踪客户集中和 1.6T 量产节奏。</td></tr>
+              <tr><td>2</td><td><span class="pill tier-b">B</span></td><td>Credo</td><td>CRDO</td><td>79</td><td>高纯度 AI 连接/AEC 暴露，FY2026 收入增长极快。</td><td>客户集中、估值拥挤、AEC 替代风险。</td></tr>
+              <tr><td>3</td><td><span class="pill tier-b">B</span></td><td>AAOI</td><td>AAOI</td><td>74</td><td>800G 订单证据直接，小市值弹性高。</td><td>盈利质量、客户身份和复购仍要证明。</td></tr>
+              <tr><td>4</td><td><span class="pill tier-b">B</span></td><td>VIAVI</td><td>VIAV</td><td>72</td><td>产品直接对应 CCL/RoCE/UET 验证，收入近期加速。</td><td>AI fabric test 收入拆分缺失。</td></tr>
+              <tr><td>5</td><td><span class="pill tier-b">B</span></td><td>Coherent</td><td>COHR</td><td>71</td><td>大型光器件平台，受益 800G/1.6T 光互连。</td><td>不是拥塞协议/平台路线控制者。</td></tr>
+              <tr><td>6</td><td><span class="pill tier-b">B</span></td><td>Arista</td><td>ANET</td><td>70</td><td>AI Ethernet fabric 平台质量高。</td><td>估值较满，且 route capture 受 NVIDIA/Broadcom/白盒影响。</td></tr>
+              <tr><td>7</td><td><span class="pill tier-b">B</span></td><td>Keysight</td><td>KEYS</td><td>68</td><td>高质量测试平台，KAI/1.6T emulation 直接相关。</td><td>组合较宽，AI fabric 收入纯度低。</td></tr>
+              <tr><td>8</td><td><span class="pill tier-b">B</span></td><td>Marvell</td><td>MRVL</td><td>67</td><td>1.6T optical DSP 与数据中心连接芯片重要。</td><td>产品线宽，客户项目拆分不清。</td></tr>
+              <tr><td>9</td><td><span class="pill tier-b">B</span></td><td>NVIDIA</td><td>NVDA</td><td>65</td><td>路线控制极强，网络收入已是大体量。</td><td>股票暴露太宽且市场预期充分。</td></tr>
+              <tr><td>10</td><td><span class="pill tier-b">B</span></td><td>Broadcom</td><td>AVGO</td><td>64</td><td>开放 Ethernet ASIC 路线核心。</td><td>AI 网络收入与 custom accelerator/VMware 混在一起。</td></tr>
+              <tr><td>11</td><td><span class="pill tier-c">C</span></td><td>Fabrinet</td><td>FN</td><td>63</td><td>光模块制造代理。</td><td>客户和路线证明间接。</td></tr>
+              <tr><td>12</td><td><span class="pill tier-c">C</span></td><td>Semtech</td><td>SMTC</td><td>58</td><td>信号完整性 IC 有 800G/1.6T 相关性。</td><td>数据中心收入纯度不足。</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="companies">
+          <h2>公司详解：做什么、卡哪里、订单/量产看什么</h2>
+          <div class="company-detail">
+            <div><b>NVIDIA</b><span class="role">NVDA / 路线制定者</span></div>
+            <div><span class="pill tier-a">路线 A</span><br><span class="pill tier-b" style="margin-top:6px">股票 B</span></div>
+            <div><b>做什么</b><p class="small">Spectrum-X Ethernet、Quantum InfiniBand、ConnectX/SuperNIC、BlueField、NCCL 生态，把 GPU、NIC、交换机、软件和 telemetry 绑成一套 AI factory 网络。</p></div>
+            <div><b>瓶颈与量产</b><p class="small">路线控制最强，Q1 FY2027 数据中心网络收入 148 亿美元。要跟踪 Spectrum-X/IB 份额、网络毛利和客户级订单拆分。</p></div>
+          </div>
+          <div class="company-detail">
+            <div><b>Broadcom</b><span class="role">AVGO / 路线制定者</span></div>
+            <div><span class="pill tier-a">路线 A</span><br><span class="pill tier-b" style="margin-top:6px">股票 B</span></div>
+            <div><b>做什么</b><p class="small">Tomahawk/Jericho 交换 ASIC、SerDes、AI networking silicon，是开放 Ethernet fabric 的核心芯片供应商。</p></div>
+            <div><b>瓶颈与量产</b><p class="small">Tomahawk 6 102.4Tbps 芯片代表 800G/1.6T 时代吞吐路线；Q2 FY2026 AI 半导体收入 108 亿美元，但 AI 网络与定制加速器没有完全拆开。</p></div>
+          </div>
+          <div class="company-detail">
+            <div><b>Celestica</b><span class="role">CLS / 产能控制者</span></div>
+            <div><span class="pill tier-b">路线 B</span><br><span class="pill tier-a" style="margin-top:6px">股票 A</span></div>
+            <div><b>做什么</b><p class="small">为云和网络客户制造/集成高复杂度硬件，包括 AI 数据中心高端网络系统，是从设计到交付的系统产能层。</p></div>
+            <div><b>瓶颈与量产</b><p class="small">Q1 2026 HPS 收入约 17 亿美元、同比 63%；2026 收入指引提高到 190 亿美元。关键是客户集中、组件供给和 1.6T switch 量产 cadence。</p></div>
+          </div>
+          <div class="company-detail">
+            <div><b>Credo</b><span class="role">CRDO / AEC 与连接</span></div>
+            <div><span class="pill tier-b">路线 B</span><br><span class="pill tier-b" style="margin-top:6px">股票 B</span></div>
+            <div><b>做什么</b><p class="small">AEC、DSP、SerDes 和 AI cluster 连接方案，ZeroFlap AEC 明确面向 lossless RDMA backend 和 800G host-to-switch。</p></div>
+            <div><b>瓶颈与量产</b><p class="small">FY2026 收入高速增长，暴露纯度高。关键证伪是客户集中、AEC 被 optics/CPO 替代、DustPhotonics 整合与 1.6T 转换。</p></div>
+          </div>
+          <div class="company-detail">
+            <div><b>VIAVI</b><span class="role">VIAV / 测试验证</span></div>
+            <div><span class="pill tier-b">路线 B</span><br><span class="pill tier-b" style="margin-top:6px">股票 B</span></div>
+            <div><b>做什么</b><p class="small">TestCenter 800G/1.6T 平台，模拟 RoCEv2、CCL、UET、GPU/NIC/server 流量，测拥塞控制、多路径负载均衡和 P99/P99.9 尾延迟。</p></div>
+            <div><b>瓶颈与量产</b><p class="small">这是“上集群前验收”的稀缺工具链。Q3 FY2026 收入同比增长 42.8%，但 AI fabric test 的订单和收入纯度仍需拆分。</p></div>
+          </div>
+          <div class="company-detail">
+            <div><b>Keysight</b><span class="role">KEYS / 测试验证</span></div>
+            <div><span class="pill tier-b">路线 B</span><br><span class="pill tier-b" style="margin-top:6px">股票 B</span></div>
+            <div><b>做什么</b><p class="small">KAI/1.6T Ethernet AI workload emulation，用于验证 performance isolation、load balancing、congestion control 和 job completion time。</p></div>
+            <div><b>瓶颈与量产</b><p class="small">测试能力直接相关，但公司组合很宽。Q2 FY2026 CSG 收入同比 35%，需要看 AI fabric 测试是否成为可见收入线。</p></div>
+          </div>
+          <div class="company-detail">
+            <div><b>Coherent</b><span class="role">COHR / 光器件</span></div>
+            <div><span class="pill tier-b">路线 B</span><br><span class="pill tier-b" style="margin-top:6px">股票 B</span></div>
+            <div><b>做什么</b><p class="small">激光器、光器件、收发模块和 datacom 平台，支撑 800G/1.6T 光链路。</p></div>
+            <div><b>瓶颈与量产</b><p class="small">规模大、产品链深，但缺少命名 AI 订单和具体代际产能拆分。要看 800G/1.6T ramp 是否带来 datacom 毛利提升。</p></div>
+          </div>
+          <div class="company-detail">
+            <div><b>Applied Optoelectronics</b><span class="role">AAOI / 光模块</span></div>
+            <div><span class="pill tier-b">路线 B</span><br><span class="pill tier-b" style="margin-top:6px">股票 B</span></div>
+            <div><b>做什么</b><p class="small">数据中心 800G 光收发模块和 1.6T 产品推进，小市值、更贴近订单弹性。</p></div>
+            <div><b>瓶颈与量产</b><p class="small">2026 年披露 major hyperscale customer 的 800G upsized volume order；Q1 2026 数据中心收入 8140 万美元。关键是订单复购、客户身份和量产毛利。</p></div>
+          </div>
+          <div class="company-detail">
+            <div><b>Marvell</b><span class="role">MRVL / DSP 与连接芯片</span></div>
+            <div><span class="pill tier-b">路线 B</span><br><span class="pill tier-b" style="margin-top:6px">股票 B</span></div>
+            <div><b>做什么</b><p class="small">1.6T optical DSP、数据中心连接芯片、switch silicon 和定制 silicon。</p></div>
+            <div><b>瓶颈与量产</b><p class="small">Q1 FY2027 收入创纪录，受数据中心驱动；但“拥塞/telemetry”这条路线的收入拆分不够纯。</p></div>
+          </div>
+        </section>
+
+        <section id="orders">
+          <h2>订单、量产与收入桥</h2>
+          <div class="grid cols-3">
+            <div class="card green"><h3>最强收入桥：Celestica</h3><p>HPS 收入约 17 亿美元、同比增长 63%，全年收入指引上调到 190 亿美元。它不是路线制定者，但在“AI Ethernet switch 能不能按量交付”这件事上最像公开股票里的产能控制点。</p></div>
+            <div class="card cyan"><h3>最直接订单桥：AAOI</h3><p>披露 major hyperscale customer 对 800G data-center transceivers 的 upsized volume order。这个证据很直接，但要等出货转换、毛利和复购证明。</p></div>
+            <div class="card top"><h3>最强路线收入：NVIDIA / Broadcom</h3><p>NVIDIA 数据中心网络收入已达 148 亿美元；Broadcom AI 半导体收入 108 亿美元、由 custom AI accelerator 和 AI networking 驱动。但两者股票暴露都很宽，不能简单等同于这条瓶颈。</p></div>
+          </div>
+          <div class="grid cols-2" style="margin-top:16px;">
+            <div class="card amber"><h3>测试验证桥：VIAVI / Keysight</h3><p>产品映射最精准：RoCEv2、CCL、UET、congestion control、multi-path load balancing、P95/P99/P99.9 tail latency。缺口是订单/收入没有把 AI fabric test 单独拆开。</p></div>
+            <div class="card"><h3>物理链路桥：Credo / Coherent / Marvell / Semtech</h3><p>AEC、光模块、1.6T DSP、信号完整性 IC 都可能影响链路可靠性与 GPU 等待时间。升级为 A 需要更清楚的客户订单、代际量产节奏和 margin bridge。</p></div>
+          </div>
+        </section>
+
+        <section id="risks">
+          <h2>反方理由与降级条件</h2>
+          <div class="grid cols-2">
+            <div class="card">
+              <h3>路线层风险</h3>
+              <ul>
+                <li>UEC/open Ethernet 成熟速度慢，或客户继续更偏向 NVIDIA 全栈，Broadcom/Arista/Celestica 路线承压。</li>
+                <li>反过来，如果开放 Ethernet 迁移更快，NVIDIA 的网络路线控制可能被稀释。</li>
+                <li>测试验证可能成为一次性 lab capex，而不是持续高增长收入线。</li>
+                <li>AEC/光模块/信号 IC 会被 CPO、更多供应商、内部设计或价格战稀释。</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>股票层风险</h3>
+              <ul>
+                <li>NVIDIA/Broadcom 路线强，但大盘股预期充分，网络细分收入不一定支撑超额研究结论。</li>
+                <li>Celestica、Credo、AAOI 需要承受客户集中和量产执行风险。</li>
+                <li>AAOI 如果 800G 订单无法重复或毛利不改善，应降级。</li>
+                <li>VIAVI/Keysight 如果 AI fabric test 订单无法转成可见收入，应降级为主题工具股。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="sources">
+          <h2>证据来源与工作区</h2>
+          <p>研究工作区：<code>本报告包内保留为 stock-reports/roce_ib_congestion_gpu_utilization_stock_report_2026-07-02.html</code></p>
+          <p>机器可读图：<code>原始 candidate-map.json 未纳入本次轻量分发包；需要时可从研究工作区补入。</code></p>
+          <ul class="source-list">
+            <li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2027">NVIDIA Q1 FY2027 results</a>：数据中心网络收入 148 亿美元。</li>
+            <li><a href="https://www.nvidia.com/en-us/networking/spectrumx/">NVIDIA Spectrum-X</a>：Spectrum-XGS 的 topology-aware congestion control、latency management、end-to-end telemetry 与 NCCL 性能描述。</li>
+            <li><a href="https://investors.broadcom.com/news-releases/news-release-details/broadcom-ships-tomahawk-6-worlds-first-1024-tbps-switch">Broadcom Tomahawk 6</a>：102.4Tbps 交换芯片路线。</li>
+            <li><a href="https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-second-quarter-fiscal-year-2026-financial">Broadcom Q2 FY2026 results</a>：AI 半导体收入 108 亿美元。</li>
+            <li><a href="https://www.arista.com/en/solutions/ai-networking">Arista AI Networking</a>：Etherlink/UEC/RoCE AI networking 平台。</li>
+            <li><a href="https://corporate.celestica.com/news-releases/news-release-details/celestica-announces-first-quarter-2026-financial-results">Celestica Q1 2026 results</a>：HPS 收入和全年指引。</li>
+            <li><a href="https://investors.credosemi.com/news-events/news/news-details/2026/Credo-Technology-Group-Holding-Ltd-Reports-Fourth-Quarter-and-Fiscal-Year-2026-Financial-Results/default.aspx">Credo FY2026 results</a> 与 <a href="https://credosemi.com/products/zeroflapaec/">ZeroFlap AEC</a>：AEC 与 AI 后端网络。</li>
+            <li><a href="https://investors.ao-inc.com/news-releases/news-release-details/aoi-receives-new-upsized-order-800g-data-center-transceivers">AAOI 800G order</a> 与 <a href="https://investors.ao-inc.com/news-releases/news-release-details/applied-optoelectronics-reports-first-quarter-2026-results">Q1 2026 results</a>：800G 订单和数据中心收入。</li>
+            <li><a href="https://www.viavisolutions.com/en-us/solutions/ai-data-center-networking-test">VIAVI AI Data Center Networking Test</a>：RoCEv2、CCL、UET、congestion control、tail latency 与 1.6T 测试。</li>
+            <li><a href="https://www.keysight.com/us/en/about/newsroom/news-releases/2026/0310_pr26-044-keysight-debuts-purpose-built-1-6t-ethernet-ai-workload-emulation-platform-to-validate-next-generation-ai-fabrics.html">Keysight 1.6T AI workload emulation</a>：AI fabric 验证。</li>
+            <li><a href="https://ultraethernet.org/ultra-ethernet-consortium-uec-launches-specification-1-0-transforming-ethernet-for-ai-and-hpc-at-scale/">Ultra Ethernet Consortium specification 1.0</a>：开放 Ethernet AI/HPC 路线。</li>
+          </ul>
+        </section>
+
+        <div class="footer">生成时间：2026-07-02。用途：研究筛选与证据整理，不含交易建议。</div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

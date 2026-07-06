@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>液冷 TCS/FWS 接口与 retrofit MOP 瓶颈股票筛选</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f2ea;
+      --paper: #fffdf7;
+      --ink: #1c2430;
+      --muted: #5c6875;
+      --line: #d9d0c2;
+      --blue: #2364aa;
+      --cyan: #1f8a9b;
+      --green: #26734d;
+      --gold: #b98012;
+      --red: #ba3f3f;
+      --soft-blue: #e6f0fb;
+      --soft-green: #e6f4ec;
+      --soft-gold: #fbf0d9;
+      --soft-red: #f9e6e4;
+      --nav: 292px;
+      --radius: 8px;
+      --shadow: 0 18px 48px rgba(35, 40, 45, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(28,36,48,.05) 1px, transparent 1px) 0 0 / 42px 42px,
+        linear-gradient(0deg, rgba(28,36,48,.05) 1px, transparent 1px) 0 0 / 42px 42px,
+        var(--bg);
+      line-height: 1.58;
+      letter-spacing: 0;
+    }
+    a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .layout { display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); min-height: 100vh; }
+    aside {
+      position: sticky; top: 0; height: 100vh; overflow: auto;
+      padding: 24px; border-right: 1px solid var(--line); background: rgba(255,253,247,.95);
+    }
+    .brand { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .brand-mark { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; background: var(--soft-gold); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); font-weight: 900; }
+    .brand h1 { font-size: 16px; line-height: 1.25; margin: 14px 0 8px; }
+    .brand p, .note { color: var(--muted); font-size: 13px; margin: 0; }
+    nav { display: grid; gap: 4px; padding: 20px 0; }
+    nav a { display: grid; grid-template-columns: 30px 1fr; padding: 8px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 14px; }
+    nav a:hover { background: #eee7dc; }
+    nav span { color: var(--cyan); font-weight: 800; font-size: 12px; }
+    main { min-width: 0; padding: 30px; }
+    .page { max-width: 1260px; margin: 0 auto; }
+    section { margin-top: 28px; }
+    .hero {
+      display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; padding: 30px;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow);
+    }
+    .eyebrow { color: var(--cyan); font-weight: 800; text-transform: uppercase; font-size: 12px; }
+    h2 { margin: 0 0 14px; font-size: 24px; line-height: 1.22; }
+    .hero h2 { font-size: 38px; max-width: 900px; }
+    .lede { color: var(--muted); font-size: 18px; max-width: 920px; }
+    .stat-grid { display: grid; gap: 12px; }
+    .stat { padding: 16px; background: #f8f4ec; border: 1px solid var(--line); border-radius: var(--radius); }
+    .stat strong { display: block; font-size: 26px; line-height: 1.1; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: 0 10px 28px rgba(35,40,45,.08); }
+    .surface-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .surface-grid article, .company-card { background: #fffaf1; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+    h3 { margin: 0 0 8px; font-size: 18px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 14px; }
+    th { background: #efe7da; font-size: 12px; text-transform: uppercase; color: #445; }
+    .tier { display: inline-flex; min-width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 6px; font-weight: 900; color: white; }
+    .tier-A { background: var(--green); }
+    .tier-B { background: var(--blue); }
+    .tier-C { background: var(--gold); }
+    .tier-D { background: var(--red); }
+    .company-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .card-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+    .card-head p { color: var(--muted); font-size: 13px; }
+    .tier-pair { display: flex; gap: 6px; }
+    .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .score-grid div { padding: 10px; border-radius: 6px; background: #fff; border: 1px solid var(--line); }
+    .score-grid strong { font-size: 24px; }
+    .score-grid span { display: block; color: var(--muted); font-size: 12px; }
+    .bar, .order-bar { height: 8px; border-radius: 999px; background: #e6ded2; overflow: hidden; margin-top: 8px; }
+    .bar span, .order-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--blue)); }
+    .reason { font-size: 14px; }
+    .sources { color: var(--muted); font-size: 12px; }
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .order-row { display: grid; grid-template-columns: 110px 1fr 80px; gap: 12px; align-items: center; margin: 12px 0; }
+    .order-label span { display: block; color: var(--muted); font-size: 12px; }
+    .order-value { font-variant-numeric: tabular-nums; font-weight: 800; }
+    .scatter { position: relative; height: 360px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, #ffffff, #fbf5ea); }
+    .axis-x, .axis-y { position: absolute; color: var(--muted); font-size: 12px; }
+    .axis-x { bottom: 8px; left: 50%; transform: translateX(-50%); }
+    .axis-y { left: 8px; top: 50%; transform: rotate(-90deg) translateX(-50%); transform-origin: left center; }
+    .dot { position: absolute; width: 14px; height: 14px; margin-left: -7px; margin-bottom: -7px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+    .dot span { position: absolute; left: 12px; top: -9px; white-space: nowrap; font-size: 11px; font-weight: 800; }
+    .dot.tier-A { background: var(--green); }
+    .dot.tier-B { background: var(--blue); }
+    .dot.tier-C { background: var(--gold); }
+    .dot.tier-D { background: var(--red); }
+    .callout { border-left: 5px solid var(--cyan); padding: 14px 16px; background: #edf7f6; border-radius: 0 8px 8px 0; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .source-list { display: grid; gap: 10px; padding-left: 18px; }
+    .source-list span { display: block; color: var(--muted); font-size: 13px; }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      main { padding: 18px; }
+      .hero, .chart-grid, .two-col, .company-grid, .surface-grid { grid-template-columns: 1fr; }
+      .hero h2 { font-size: 30px; }
+      table { min-width: 760px; }
+    }
+  </style>
+</head>
+<body>
+  <style>
+    .ai-portal-ribbon{position:sticky;top:0;z-index:9999;display:flex;justify-content:center;padding:8px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(20,32,29,.12);backdrop-filter:blur(12px)}
+    .ai-portal-ribbon a{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:8px;background:#167a68;color:#fff!important;text-decoration:none!important;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;box-shadow:0 8px 18px rgba(22,122,104,.18)}
+    .ai-portal-ribbon a:hover{transform:translateY(-1px)}
+  </style>
+  <div class="ai-portal-ribbon"><a href="../index.html">返回 AI 基建 8 个瓶颈研究首页</a></div>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark">LC</div>
+        <h1>液冷 TCS/FWS 接口与 retrofit MOP 瓶颈股票筛选</h1>
+        <p>Run: liquid-cooling-tcs-fws-interface-retrofit-commissioning-mop-stock-screen-2026-07-02<br>As of 2026-07-02</p>
+      </div>
+      <nav>
+        <a href="#summary"><span>01</span>结论</a>
+        <a href="#bottleneck"><span>02</span>瓶颈拆解</a>
+        <a href="#route"><span>03</span>路线地图</a>
+        <a href="#rankings"><span>04</span>排序表</a>
+        <a href="#companies"><span>05</span>公司卡片</a>
+        <a href="#orders"><span>06</span>订单与量产</a>
+        <a href="#gaps"><span>07</span>风险与缺口</a>
+        <a href="#sources"><span>08</span>来源</a>
+      </nav>
+      <p class="note">筛选用途，不是买卖、仓位、时点或期权建议。路线稀缺和股票表达分开评分。</p>
+    </aside>
+    <main>
+      <div class="page">
+        <section id="summary" class="hero">
+          <div>
+            <div class="eyebrow">Route Scarcity First</div>
+            <h2>真正卡住液冷放量的，不只是 CDU，而是 TCS/FWS 接口 + 现场 retrofit + commissioning/MOP。</h2>
+            <p class="lede">当前最直接的 US 股票研究候选是 Vertiv、Modine、nVent；施工和切换窗口侧要看 EMCOR 与 Comfort Systems USA；Schneider/Motivair、GF、Belimo、CoolIT、Victaulic 等解释路线，但股票表达并不总是干净。</p>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><strong>3</strong><span>US-listed direct equipment candidates: VRT / MOD / NVT</span></div>
+            <div class="stat"><strong>$4B</strong><span>Modine Airedale 长期产能协议，2027-2029</span></div>
+            <div class="stat"><strong>$15B</strong><span>Vertiv Q4 2025 backlog 约值</span></div>
+            <div class="stat"><strong>$15.62B</strong><span>EMCOR Q1 2026 remaining performance obligations</span></div>
+          </div>
+        </section>
+
+        <section id="bottleneck" class="panel">
+          <h2>瓶颈拆解</h2>
+          <p class="callout">TCS 是靠近 IT 的技术冷却回路，FWS 是设施水系统。液冷 rack 放量时，CDU、阀门、管路、过滤、水质、传感、BMS/DCIM、清洗冲洗、MOP 和现场切换窗口会合成一个“可交付瓶颈”。</p>
+          <div class="surface-grid"><article><h3>TCS/FWS 分离与 CDU 接口</h3><p>CDU 把设施水系统 FWS 与技术冷却系统 TCS 隔离，负责换热、压力、流量、温度、泄漏和告警控制。</p></article><article><h3>既有机房改造架构</h3><p>在不停机或少停机的数据大厅中新增支管、CDU、歧管、传感、控制和热排放路径。</p></article><article><h3>现场调试 / MOP / 切换窗口</h3><p>MOP、清洗、冲洗、水压测试、充液、排气、BMS/DCIM 联调和 rack 级逐批导入决定实际上线节奏。</p></article><article><h3>水质、过滤、流量与仪表</h3><p>微通道冷板对颗粒、腐蚀、流量不平衡和水质漂移敏感，过滤与实时监测是可靠性门槛。</p></article><article><h3>GPU / 云厂商资格门槛</h3><p>GPU 平台、云厂商参考架构、OCP/ASHRAE 参数和客户标准决定谁能进入批量部署。</p></article><article><h3>管路、阀门、快接、歧管与预制件</h3><p>TCS/FWS 边界从单件 CDU 扩展为 hydronic infrastructure，可靠连接和预制交付决定现场速度。</p></article></div>
+        </section>
+
+        <section id="route" class="panel">
+          <h2>路线完整图</h2>
+          <div class="two-col">
+            <div>
+              <h3>谁卡路线</h3>
+              <p><b>路线设定者:</b> NVIDIA、超大规模云厂商、OCP/ASHRAE。</p>
+              <p><b>产能控制:</b> Vertiv、Modine、nVent、Schneider/Motivair，以及能把项目按 MOP 做完的 EMCOR / Comfort Systems。</p>
+              <p><b>接口组件:</b> Dover/CPC 快接、GF 管路、Belimo 阀门/传感、Eaton 过滤/冷板、Badger Meter 监测。</p>
+            </div>
+            <div>
+              <h3>为什么不是普通 HVAC</h3>
+              <p>普通冷却是设备能否制冷；这里是客户能否在现有机房中安全引入液体、保持水质、避免微通道堵塞、通过客户验收，并在不停机窗口里复制到更多 rack。</p>
+              <p>所以筛选优先级高于“有数据中心收入”的公司，而是看是否控制 FWS/TCS 边界、retrofit 工程和调试验收路径。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="rankings" class="panel">
+          <h2>排序表</h2>
+          <h3>路线稀缺排序</h3>
+          <div class="table-wrap"><table><thead><tr><th>Tier</th><th>#</th><th>公司</th><th>Ticker</th><th>角色</th><th>分数</th><th>路线理由</th><th>缺口</th></tr></thead><tbody><tr><td><span class="tier tier-A">A</span></td><td>1</td><td>Vertiv</td><td>VRT</td><td>integration_platform</td><td>90</td><td>CDU、热链、服务与 PurgeRite 冲洗/清洁能力覆盖从 FWS/TCS 接口到现场交付的关键链条。</td><td>液冷/CDU 单独订单额；PurgeRite 与 Vertiv 液冷项目的交叉销售数据</td></tr><tr><td><span class="tier tier-A">A</span></td><td>2</td><td>Modine</td><td>MOD</td><td>capacity_controller</td><td>88</td><td>Airedale by Modine 的 CDU、chiller 与数据中心冷却产品有明确产能预留协议，是少数有大额订单证明的冷却节点。</td><td>客户身份；协议中液冷/CDU 与传统冷却产品拆分</td></tr><tr><td><span class="tier tier-A">A</span></td><td>3</td><td>Schneider Electric</td><td>SU.PA / SBGSY</td><td>integration_platform</td><td>86</td><td>Motivair 补齐 CDU、冷板、chiller、软件和服务，Schneider 拥有电力+冷却+自动化的端到端路线能力。</td><td>Motivair 订单 backlog；液冷收入占集团比例</td></tr><tr><td><span class="tier tier-A">A</span></td><td>4</td><td>nVent</td><td>NVT</td><td>critical_equipment_supplier</td><td>82</td><td>CDU、TCS manifolds、液冷/电力组合和 NVIDIA GB200 参考架构让 nVent 贴近白区液冷接口。</td><td>液冷产品收入占比；命名客户/订单金额</td></tr><tr><td><span class="tier tier-A">A</span></td><td>5</td><td>NVIDIA</td><td>NVDA</td><td>route_setter</td><td>80</td><td>GPU/rack 平台和参考架构决定液冷温度、rack 密度和供应商资格，是路线设定者。</td><td>液冷供应商分配；设施侧温度/水质标准的可追踪文件</td></tr><tr><td><span class="tier tier-B">B</span></td><td>6</td><td>EMCOR Group</td><td>EME</td><td>integration_platform</td><td>74</td><td>大型 MEP、预制、安装、维护和监测能力卡住 live-site 改造/MOP 人力与项目管理节奏。</td><td>液冷 retrofit/MOP 命名项目；数据中心收入拆分</td></tr><tr><td><span class="tier tier-B">B</span></td><td>7</td><td>Eaton</td><td>ETN</td><td>critical_equipment_supplier</td><td>73</td><td>Boyd Thermal 把冷板/液冷内环加入 Eaton 的 grid-to-chip 叙事，过滤产品又覆盖 CWS/FWS/TCS 清洁度。</td><td>Boyd 订单/收入公开拆分；过滤产品数据中心收入</td></tr><tr><td><span class="tier tier-B">B</span></td><td>8</td><td>Comfort Systems USA</td><td>FIX</td><td>integration_platform</td><td>71</td><td>机械、电气、管道、模块化和 off-site skid 能力贴合液冷改造的现场执行瓶颈。</td><td>液冷改造项目清单；MOP/commissioning 收入拆分</td></tr><tr><td><span class="tier tier-B">B</span></td><td>9</td><td>Dover / CPC</td><td>DOV</td><td>critical_material_supplier</td><td>65</td><td>CPC Everis 快速接头是 rack/歧管/冷板液路维护和无滴漏可靠性的关键小部件。</td><td>CPC 数据中心收入；命名 GPU/rack OEM 设计导入</td></tr><tr><td><span class="tier tier-B">B</span></td><td>10</td><td>GF Piping Systems / Georg Fischer</td><td>GF.SW</td><td>critical_material_supplier</td><td>63</td><td>聚合物管路和预制系统覆盖 CWS/FWS/TCS，是 chiller-to-chip 液路基础设施的全球补充节点。</td><td>数据中心订单；客户资格或指定标准</td></tr><tr><td><span class="tier tier-B">B</span></td><td>11</td><td>Belimo</td><td>BEAN.SW</td><td>yield_gate_supplier</td><td>61</td><td>阀门、传感器、meter 和 EPIV/Energy Valve 帮助稳定冷板与设施冷却的压差、流量和能效。</td><td>液冷收入；关键客户/设计导入</td></tr><tr><td><span class="tier tier-C">C</span></td><td>12</td><td>Badger Meter</td><td>BMI</td><td>yield_gate_supplier</td><td>55</td><td>流量、水质和能量计量能帮助 retrofit/MOP 验收和长期运维，但不控制 CDU 或客户资格。</td><td>数据中心订单/收入；与 CDU/OEM 的设计导入</td></tr><tr><td><span class="tier tier-C">C</span></td><td>13</td><td>Quanta Services</td><td>PWR</td><td>financial_proxy</td><td>42</td><td>数据中心和电网/电力基础设施代理，但本轮未证明其卡住 TCS/FWS 液冷 retrofit/MOP。</td><td>液冷 MOP 项目证据</td></tr></tbody></table></div>
+          <h3 style="margin-top:22px">股票候选排序</h3>
+          <div class="table-wrap"><table><thead><tr><th>Tier</th><th>#</th><th>公司</th><th>Ticker</th><th>市场</th><th>分数</th><th>股票视角</th><th>估值上下文</th></tr></thead><tbody><tr><td><span class="tier tier-A">A</span></td><td>1</td><td>Modine</td><td>MOD</td><td>US</td><td>84</td><td>US 上市且 $4B 长期产能协议给出最清晰订单/量产路径，但客户集中和产能执行是核心风险。</td><td>2026-07-02: 股价 $244.49，市值约 $12.9B，P/E 约 135.8。</td></tr><tr><td><span class="tier tier-A">A</span></td><td>2</td><td>Vertiv</td><td>VRT</td><td>US</td><td>83</td><td>US 上市、产品映射直接、订单/backlog 强，但估值和大客户资本开支节奏需要单独校准。</td><td>2026-07-02: 股价 $311.42，市值约 $122.1B，P/E 约 78.2。</td></tr><tr><td><span class="tier tier-B">B</span></td><td>3</td><td>nVent</td><td>NVT</td><td>US</td><td>78</td><td>数据中心 backlog 与新产品强，但具体客户订单与液冷收入拆分仍不足，股票层面保留 B。</td><td>2026-07-02: 股价 $159.99，市值约 $26.2B，P/E 约 26.5。</td></tr><tr><td><span class="tier tier-B">B</span></td><td>4</td><td>EMCOR Group</td><td>EME</td><td>US</td><td>74</td><td>订单与 RPO 明确，但液冷项目收入未单独披露，属于施工/MOP 暴露而非 CDU 产品暴露。</td><td>2026-07-02: 股价 $804.33，市值约 $35.7B，P/E 约 27.0。</td></tr><tr><td><span class="tier tier-B">B</span></td><td>5</td><td>Comfort Systems USA</td><td>FIX</td><td>US</td><td>72</td><td>backlog 强且有模块化数据中心/沉浸冷却产品，但直接 TCS/FWS 订单证明不足。</td><td>2026-07-02: 股价 $1,865.15，市值约 $65.7B，P/E 约 53.8。</td></tr><tr><td><span class="tier tier-B">B</span></td><td>6</td><td>Eaton</td><td>ETN</td><td>US</td><td>66</td><td>订单和 backlog 很强，但液冷只是 Eaton 电气与航空大集团中的一部分。</td><td>2026-07-02: 股价 $412.31，市值约 $160.5B，P/E 约 40.3。</td></tr><tr><td><span class="tier tier-C">C</span></td><td>7</td><td>Schneider Electric</td><td>SU.PA / SBGSY</td><td>France / ADR</td><td>58</td><td>路线很强，但非美国主上市且集团暴露宽，窄瓶颈股票表达被稀释。</td><td>本轮未完成 ADR 流动性与实时估值校准。</td></tr><tr><td><span class="tier tier-C">C</span></td><td>8</td><td>Dover / CPC</td><td>DOV</td><td>US</td><td>54</td><td>Dover 上市且 CPC 产品映射清楚，但 CPC/液冷占集团收入很小，股票表达稀释。</td><td>2026-07-02: 股价 $217.17，市值约 $29.5B，P/E 约 27.1。</td></tr><tr><td><span class="tier tier-C">C</span></td><td>9</td><td>NVIDIA</td><td>NVDA</td><td>US</td><td>54</td><td>路线权力极强，但股票经济主要来自 GPU/系统，不是液冷 retrofit/MOP 的窄瓶颈表达。</td><td>2026-07-02: 股价 $197.58，市值约 $4.82T，P/E 约 30.1。</td></tr><tr><td><span class="tier tier-C">C</span></td><td>10</td><td>Badger Meter</td><td>BMI</td><td>US</td><td>49</td><td>产品映射清楚、公司较纯，但缺少订单和数据中心收入拆分。</td><td>2026-07-02: 股价 $146.23，市值约 $4.29B，P/E 约 33.1。</td></tr><tr><td><span class="tier tier-C">C</span></td><td>11</td><td>Quanta Services</td><td>PWR</td><td>US</td><td>46</td><td>US 上市且 AI 电力基建暴露强，但与本窄瓶颈过远。</td><td>2026-07-02: 股价 $691.40，市值约 $105.2B，P/E 约 94.8。</td></tr><tr><td><span class="tier tier-C">C</span></td><td>12</td><td>GF Piping Systems / Georg Fischer</td><td>GF.SW</td><td>Switzerland</td><td>44</td><td>路线相关性强，但非 US-first，且集团暴露和订单透明度有限。</td><td>本轮未完成实时估值校准。</td></tr><tr><td><span class="tier tier-C">C</span></td><td>13</td><td>Belimo</td><td>BEAN.SW</td><td>Switzerland</td><td>40</td><td>产品映射清楚但订单、收入和 US access 证据不足。</td><td>本轮未完成实时估值校准。</td></tr></tbody></table></div>
+        </section>
+
+        <section id="companies" class="panel">
+          <h2>重点公司做什么</h2>
+          <div class="company-grid">
+        <article class="company-card">
+          <div class="card-head">
+            <div>
+              <h3>Vertiv</h3>
+              <p>VRT · US · integration_platform</p>
+            </div>
+            <div class="tier-pair"><span class="tier tier-A">A</span><span class="tier tier-A">A</span></div>
+          </div>
+          <div class="score-grid">
+            <div><strong>90</strong><span>路线稀缺</span><div class="bar"><span style="width:90%"></span></div></div>
+            <div><strong>83</strong><span>股票表达</span><div class="bar"><span style="width:83%"></span></div></div>
+          </div>
+          <p class="reason"><b>做什么:</b> CDU、热链、服务与 PurgeRite 冲洗/清洁能力覆盖从 FWS/TCS 接口到现场交付的关键链条。</p>
+          <p class="reason"><b>订单/量产:</b> Q4 2025 backlog 约 $15.0B；Q1 2026 净销售 $2.65B，同比增长 30%。</p>
+          <p class="reason"><b>缺口:</b> 液冷/CDU 单独订单额；PurgeRite 与 Vertiv 液冷项目的交叉销售数据</p>
+          <p class="sources">来源：<a href="https://www.vertiv.com/en-us/products-catalog/thermal-management/high-density-solutions/vertiv-coolchip-cdu/">Vertiv</a> · <a href="https://investors.vertiv.com/news/news-details/2026/Vertiv-Reports-Strong-First-Quarter-with-Diluted-EPS-Growth-of-136-Adjusted-Diluted-EPS-Growth-of-83-Raises-Full-Year-Guidance/default.aspx">Vertiv Investor Relations</a> · <a href="https://s205.q4cdn.com/554782763/files/doc_financials/2025/q4/Vertiv_Fourth-Quarter-2025-Results-Presentation.pdf">Vertiv Investor Relations</a> · <a href="https://s205.q4cdn.com/554782763/files/doc_financials/2025/ar/Vertiv-2025-Annual-Report.pdf">Vertiv Investor Relations</a></p>
+        </article>
+        
+        <article class="company-card">
+          <div class="card-head">
+            <div>
+              <h3>Modine</h3>
+              <p>MOD · US · capacity_controller</p>
+            </div>
+            <div class="tier-pair"><span class="tier tier-A">A</span><span class="tier tier-A">A</span></div>
+          </div>
+          <div class="score-grid">
+            <div><strong>88</strong><span>路线稀缺</span><div class="bar"><span style="width:88%"></span></div></div>
+            <div><strong>84</strong><span>股票表达</span><div class="bar"><span style="width:84%"></span></div></div>
+          </div>
+          <p class="reason"><b>做什么:</b> Airedale by Modine 的 CDU、chiller 与数据中心冷却产品有明确产能预留协议，是少数有大额订单证明的冷却节点。</p>
+          <p class="reason"><b>订单/量产:</b> 2026 年宣布 2027-2029 年超 $4B Airedale 数据中心冷却产能协议，并收到 $165M 预付款。</p>
+          <p class="reason"><b>缺口:</b> 客户身份；协议中液冷/CDU 与传统冷却产品拆分</p>
+          <p class="sources">来源：<a href="https://investors.modine.com/news/news-details/2026/Modine-Announces-Landmark-4-Billion-Long-Term-Capacity-Agreement-through-2029-with-Strategic-Data-Center-Customer-for-Airedale-by-Modine-Cooling-Solutions/default.aspx">Modine Investor Relations</a> · <a href="https://investors.modine.com/news/news-details/2026/Modine-Reports-Fourth-Quarter-Fiscal-2026-Results/default.aspx">Modine Investor Relations</a> · <a href="https://investors.modine.com/news/news-details/2024/Airedale-by-Modine-Launches-1MW-Cooling-Distribution-Unit/default.aspx">Modine Investor Relations</a></p>
+        </article>
+        
+        <article class="company-card">
+          <div class="card-head">
+            <div>
+              <h3>Schneider Electric</h3>
+              <p>SU.PA / SBGSY · France / ADR · integration_platform</p>
+            </div>
+            <div class="tier-pair"><span class="tier tier-A">A</span><span class="tier tier-C">C</span></div>
+          </div>
+          <div class="score-grid">
+            <div><strong>86</strong><span>路线稀缺</span><div class="bar"><span style="width:86%"></span></div></div>
+            <div><strong>58</strong><span>股票表达</span><div class="bar"><span style="width:58%"></span></div></div>
+          </div>
+          <p class="reason"><b>做什么:</b> Motivair 补齐 CDU、冷板、chiller、软件和服务，Schneider 拥有电力+冷却+自动化的端到端路线能力。</p>
+          <p class="reason"><b>订单/量产:</b> Q1 2026 收入 EUR 9.8B，有机增长 11.2%；Energy Management 有机增长 12.8%，由 Data Center 领跑。</p>
+          <p class="reason"><b>缺口:</b> Motivair 订单 backlog；液冷收入占集团比例</p>
+          <p class="sources">来源：<a href="https://www.se.com/us/en/about-us/newsroom/news/press-releases/schneider-electric-unveils-liquid-cooling-portfolio-with-motivair-featuring-dedicated-solutions-and-services-for-hpc-and-ai-workloads-68da975376d417f4a10de42c">Schneider Electric</a> · <a href="https://www.se.com/ww/en/assets/pdf/release-q1-revenues-2026">Schneider Electric</a></p>
+        </article>
+        
+        <article class="company-card">
+          <div class="card-head">
+            <div>
+              <h3>nVent</h3>
+              <p>NVT · US · critical_equipment_supplier</p>
+            </div>
+            <div class="tier-pair"><span class="tier tier-A">A</span><span class="tier tier-B">B</span></div>
+          </div>
+          <div class="score-grid">
+            <div><strong>82</strong><span>路线稀缺</span><div class="bar"><span style="width:82%"></span></div></div>
+            <div><strong>78</strong><span>股票表达</span><div class="bar"><span style="width:78%"></span></div></div>
+          </div>
+          <p class="reason"><b>做什么:</b> CDU、TCS manifolds、液冷/电力组合和 NVIDIA GB200 参考架构让 nVent 贴近白区液冷接口。</p>
+          <p class="reason"><b>订单/量产:</b> Q1 2026 销售 $1.2B，同比增长 53%；organic orders 约 +40%；backlog $2.6B。</p>
+          <p class="reason"><b>缺口:</b> 液冷产品收入占比；命名客户/订单金额</p>
+          <p class="sources">来源：<a href="https://s22.q4cdn.com/268397047/files/doc_financials/2026/q1/2026-Q1-Earnings-Deck.pdf">nVent Investor Relations</a> · <a href="https://www.nvent.com/en-us/data-solutions/coolant-distribution-unit">nVent</a> · <a href="https://press.siemens.com/global/en/pressrelease/siemens-and-nvent-release-joint-reference-architecture-purpose-built-nvidia-ai-data">Siemens</a></p>
+        </article>
+        
+        <article class="company-card">
+          <div class="card-head">
+            <div>
+              <h3>NVIDIA</h3>
+              <p>NVDA · US · route_setter</p>
+            </div>
+            <div class="tier-pair"><span class="tier tier-A">A</span><span class="tier tier-C">C</span></div>
+          </div>
+          <div class="score-grid">
+            <div><strong>80</strong><span>路线稀缺</span><div class="bar"><span style="width:80%"></span></div></div>
+            <div><strong>54</strong><span>股票表达</span><div class="bar"><span style="width:54%"></span></div></div>
+          </div>
+          <p class="reason"><b>做什么:</b> GPU/rack 平台和参考架构决定液冷温度、rack 密度和供应商资格，是路线设定者。</p>
+          <p class="reason"><b>订单/量产:</b> Siemens/nVent 架构明确围绕 NVIDIA GB200 NVL72；本轮未把 GPU 出货量视作液冷订单。</p>
+          <p class="reason"><b>缺口:</b> 液冷供应商分配；设施侧温度/水质标准的可追踪文件</p>
+          <p class="sources">来源：<a href="https://press.siemens.com/global/en/pressrelease/siemens-and-nvent-release-joint-reference-architecture-purpose-built-nvidia-ai-data">Siemens</a> · <a href="https://www.delltechnologies.com/asset/en-us/products/servers/industry-market/liquid-coolants-guidance-for-technology-cooling-system-and-facility-water-system-whitepaper.pdf">Dell Technologies</a></p>
+        </article>
+        
+        <article class="company-card">
+          <div class="card-head">
+            <div>
+              <h3>EMCOR Group</h3>
+              <p>EME · US · integration_platform</p>
+            </div>
+            <div class="tier-pair"><span class="tier tier-B">B</span><span class="tier tier-B">B</span></div>
+          </div>
+          <div class="score-grid">
+            <div><strong>74</strong><span>路线稀缺</span><div class="bar"><span style="width:74%"></span></div></div>
+            <div><strong>74</strong><span>股票表达</span><div class="bar"><span style="width:74%"></span></div></div>
+          </div>
+          <p class="reason"><b>做什么:</b> 大型 MEP、预制、安装、维护和监测能力卡住 live-site 改造/MOP 人力与项目管理节奏。</p>
+          <p class="reason"><b>订单/量产:</b> Q1 2026 收入 $4.63B；remaining performance obligations $15.62B，同比增长 32.9%。</p>
+          <p class="reason"><b>缺口:</b> 液冷 retrofit/MOP 命名项目；数据中心收入拆分</p>
+          <p class="sources">来源：<a href="https://emcorgroup.com/investor-relations/press-releases/2026-news/emcor-group-inc-reports-first-quarter-2026-results">EMCOR Group</a> · <a href="https://emcorgroup.com/missioncritical">EMCOR Group</a></p>
+        </article>
+        
+        <article class="company-card">
+          <div class="card-head">
+            <div>
+              <h3>Eaton</h3>
+              <p>ETN · US · critical_equipment_supplier</p>
+            </div>
+            <div class="tier-pair"><span class="tier tier-B">B</span><span class="tier tier-B">B</span></div>
+          </div>
+          <div class="score-grid">
+            <div><strong>73</strong><span>路线稀缺</span><div class="bar"><span style="width:73%"></span></div></div>
+            <div><strong>66</strong><span>股票表达</span><div class="bar"><span style="width:66%"></span></div></div>
+          </div>
+          <p class="reason"><b>做什么:</b> Boyd Thermal 把冷板/液冷内环加入 Eaton 的 grid-to-chip 叙事，过滤产品又覆盖 CWS/FWS/TCS 清洁度。</p>
+          <p class="reason"><b>订单/量产:</b> Q1 2026 销售 +17%；Electrical Americas 12个月滚动订单 +42%，由数据中心推动；Electrical backlog +48%。</p>
+          <p class="reason"><b>缺口:</b> Boyd 订单/收入公开拆分；过滤产品数据中心收入</p>
+          <p class="sources">来源：<a href="https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-reports-record-first-quarter-2026-results.html">Eaton</a> · <a href="https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-completes-acquisition-of-leading-liquid-cooling-solutions-provider-boyd-thermal.html">Eaton</a> · <a href="https://www.eaton.com/content/dam/eaton/products/filtration-solutions/filter-systems-and-strainers/filters-and-strainers/manual-pipeline-strainers/brochures/eaton-liquid-cooling-filtration-in-data-centers-application-brief-en.pdf">Eaton</a></p>
+        </article>
+        
+        <article class="company-card">
+          <div class="card-head">
+            <div>
+              <h3>Comfort Systems USA</h3>
+              <p>FIX · US · integration_platform</p>
+            </div>
+            <div class="tier-pair"><span class="tier tier-B">B</span><span class="tier tier-B">B</span></div>
+          </div>
+          <div class="score-grid">
+            <div><strong>71</strong><span>路线稀缺</span><div class="bar"><span style="width:71%"></span></div></div>
+            <div><strong>72</strong><span>股票表达</span><div class="bar"><span style="width:72%"></span></div></div>
+          </div>
+          <p class="reason"><b>做什么:</b> 机械、电气、管道、模块化和 off-site skid 能力贴合液冷改造的现场执行瓶颈。</p>
+          <p class="reason"><b>订单/量产:</b> 2026-03-31 backlog $12.45B，去年同期 $6.89B。</p>
+          <p class="reason"><b>缺口:</b> 液冷改造项目清单；MOP/commissioning 收入拆分</p>
+          <p class="sources">来源：<a href="https://investors.comfortsystemsusa.com/news-releases/news-release-details/comfort-systems-usa-reports-first-quarter-2026-results">Comfort Systems USA</a> · <a href="https://comfortsystemsusa.com/what-we-do/modular-construction/off-site-construction-products/">Comfort Systems USA</a></p>
+        </article>
+        </div>
+        </section>
+
+        <section id="orders" class="panel">
+          <h2>订单、量产与评分可视化</h2>
+          <div class="chart-grid">
+            <div>
+              <h3>公开订单 / backlog / RPO 线索</h3>
+              <p class="muted">口径不同，不能直接相加；这里只用来展示“放量证据强弱”。</p>
+              
+        <div class="order-row">
+          <div class="order-label"><strong>EME</strong><span>RPO</span></div>
+          <div class="order-bar"><span style="width:100%"></span></div>
+          <div class="order-value">$15.62B</div>
+        </div>
+        
+        <div class="order-row">
+          <div class="order-label"><strong>VRT</strong><span>backlog</span></div>
+          <div class="order-bar"><span style="width:96%"></span></div>
+          <div class="order-value">$15.00B</div>
+        </div>
+        
+        <div class="order-row">
+          <div class="order-label"><strong>FIX</strong><span>backlog</span></div>
+          <div class="order-bar"><span style="width:80%"></span></div>
+          <div class="order-value">$12.45B</div>
+        </div>
+        
+        <div class="order-row">
+          <div class="order-label"><strong>MOD</strong><span>capacity agreement</span></div>
+          <div class="order-bar"><span style="width:26%"></span></div>
+          <div class="order-value">$4.00B</div>
+        </div>
+        
+        <div class="order-row">
+          <div class="order-label"><strong>NVT</strong><span>backlog</span></div>
+          <div class="order-bar"><span style="width:17%"></span></div>
+          <div class="order-value">$2.60B</div>
+        </div>
+        
+            </div>
+            <div>
+              <h3>路线稀缺 vs 股票表达</h3>
+              <div class="scatter">
+                <div class="axis-y">路线稀缺</div>
+                <div class="axis-x">股票表达</div>
+                <div class="dot tier-A" style="left:83%; bottom:90%"><span>VRT</span></div><div class="dot tier-A" style="left:84%; bottom:88%"><span>MOD</span></div><div class="dot tier-A" style="left:78%; bottom:82%"><span>NVT</span></div><div class="dot tier-A" style="left:58%; bottom:86%"><span>SU.PA</span></div><div class="dot tier-B" style="left:74%; bottom:74%"><span>EME</span></div><div class="dot tier-B" style="left:72%; bottom:71%"><span>FIX</span></div><div class="dot tier-B" style="left:66%; bottom:73%"><span>ETN</span></div><div class="dot tier-B" style="left:54%; bottom:65%"><span>DOV</span></div><div class="dot tier-C" style="left:49%; bottom:55%"><span>BMI</span></div><div class="dot tier-A" style="left:54%; bottom:80%"><span>NVDA</span></div><div class="dot tier-B" style="left:44%; bottom:63%"><span>GF.SW</span></div><div class="dot tier-B" style="left:40%; bottom:61%"><span>BEAN.SW</span></div><div class="dot tier-C" style="left:46%; bottom:42%"><span>PWR</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="gaps" class="panel">
+          <h2>风险与下一步</h2>
+          <div class="two-col">
+            <div>
+              <h3>高稀缺但难投资</h3>
+              <ul>
+                <li>Schneider/Motivair：路线很强，但集团暴露宽、非 US 主上市。</li>
+                <li>GF / Belimo：组件与控制能力强，订单和流动性证据不足。</li>
+                <li>CoolIT / Victaulic / STULZ：路线相关但私有或不清洁。</li>
+              </ul>
+            </div>
+            <div>
+              <h3>被降级或剔除</h3>
+              <ul><li><b>Motivair</b>：液冷路线很强，但已被 Schneider Electric 控股收购，不再作为独立股票候选。</li><li><b>Boyd Thermal</b>：液冷内环能力重要，但 2026 年已被 Eaton 收购，作为 ETN 的间接暴露处理。</li><li><b>CoolIT Systems</b>：冷板/CDU/液冷生态重要，但私有公司，保留为路线解释节点。</li><li><b>Victaulic / STULZ / Aquatherm</b>：工程与组件重要，但私有或股票路径不清，本轮不进入 US-first stock ranking。</li><li><b>Johnson Controls / Carrier</b>：数据中心冷却与 chiller 暴露存在，但本轮证据更偏传统 HVAC/热排放，未证明 TCS/FWS retrofit 接口控制力。</li><li><b>Asetek</b>：液冷历史角色明确，但当前数据中心规模、订单和客户证据不足，暂列 story/watch。</li></ul>
+            </div>
+          </div>
+          <h3>需要继续核验</h3>
+          <ul>
+            <li>VRT/MOD/NVT 的液冷/CDU backlog 与客户集中度。</li>
+            <li>EME/FIX 的命名 retrofit、冲洗、commissioning、MOP 项目。</li>
+            <li>ETN/DOV/BMI 是否进入 hyperscaler 或 OEM 设计规范。</li>
+            <li>客户现场验收文件、冷却液参数、水质标准和供应商 qualification 是否公开可追踪。</li>
+          </ul>
+        </section>
+
+        <section id="sources" class="panel">
+          <h2>来源索引</h2>
+          <ol class="source-list"><li id="src-ocp-integration-logistics"><a href="https://www.opencompute.org/documents/ocp-liquid-cooling-integration-and-logistics-white-paper-revision-1-0-1-pdf">Open Compute Project · OCP Liquid Cooling Integration and Logistics White Paper</a><span>2021 · Defines Facility Water System as the loop carrying heat from CDU to facility cooling infrastructure.</span></li><li id="src-dell-coolants-2026"><a href="https://www.delltechnologies.com/asset/en-us/products/servers/industry-market/liquid-coolants-guidance-for-technology-cooling-system-and-facility-water-system-whitepaper.pdf">Dell Technologies · Liquid Coolants Guidance for TCS and FWS</a><span>2026-04 · TCS and FWS have different fluids and maintenance protocols; CDU transfers heat without fluid crossover.</span></li><li id="src-ocp-tcs-precommissioning-2025"><a href="https://www.opencompute.org/documents/ocp-document-submission-guidelines-for-pre-commission-preparation-of-technology-cooling-system-tcs-row-manifolds-revq-pdf-1">Open Compute Project · Guidelines for Pre-commission Preparation of TCS Row Manifolds</a><span>2025-03 · Pre-commissioning includes planning, hydrotesting, cleaning, flushing, and filling to protect narrow cold-plate channels.</span></li><li id="src-tetratech-retrofit-2025"><a href="https://www.tetratech.com/insights/exploring-the-practicalities-of-installing-liquid-cooling-in-data-centers/">Tetra Tech · Exploring the Practicalities of Installing Liquid Cooling in Data Centers</a><span>2025-10 · Retrofits may require tap-off points, branching from primary water loops, and staged commissioning limits.</span></li><li id="src-vertiv-coolchip-cdu"><a href="https://www.vertiv.com/en-us/products-catalog/thermal-management/high-density-solutions/vertiv-coolchip-cdu/">Vertiv · Vertiv CoolChip CDU</a><span>current · CoolChip CDU family supports direct-to-chip and rear-door cooling, with models that can operate with or without facility water.</span></li><li id="src-vertiv-q1-2026"><a href="https://investors.vertiv.com/news/news-details/2026/Vertiv-Reports-Strong-First-Quarter-with-Diluted-EPS-Growth-of-136-Adjusted-Diluted-EPS-Growth-of-83-Raises-Full-Year-Guidance/default.aspx">Vertiv Investor Relations · Vertiv Reports Strong First Quarter 2026 Results</a><span>2026-04-22 · Q1 2026 net sales were $2.65B, up 30% year over year.</span></li><li id="src-vertiv-q4-2025-backlog"><a href="https://s205.q4cdn.com/554782763/files/doc_financials/2025/q4/Vertiv_Fourth-Quarter-2025-Results-Presentation.pdf">Vertiv Investor Relations · Vertiv Fourth Quarter 2025 Results Presentation</a><span>2026-02-11 · Q4 2025 organic orders rose about 252%, backlog reached about $15.0B, and book-to-bill was about 2.9x.</span></li><li id="src-vertiv-annual-2025-purgerite"><a href="https://s205.q4cdn.com/554782763/files/doc_financials/2025/ar/Vertiv-2025-Annual-Report.pdf">Vertiv Investor Relations · Vertiv 2025 Annual Report</a><span>2026-04 · PurgeRite services join Vertiv liquid cooling to support end-to-end thermal management from facility to rack.</span></li><li id="src-modine-lta-2026"><a href="https://investors.modine.com/news/news-details/2026/Modine-Announces-Landmark-4-Billion-Long-Term-Capacity-Agreement-through-2029-with-Strategic-Data-Center-Customer-for-Airedale-by-Modine-Cooling-Solutions/default.aspx">Modine Investor Relations · Modine Announces $4B Long-Term Capacity Agreement</a><span>2026-05-28 · Modine will reserve capacity for more than $4B of Airedale data-center cooling products from 2027 through 2029 and received a $165M upfront payment.</span></li><li id="src-modine-q4-fy2026"><a href="https://investors.modine.com/news/news-details/2026/Modine-Reports-Fourth-Quarter-Fiscal-2026-Results/default.aspx">Modine Investor Relations · Modine Reports Fourth Quarter Fiscal 2026 Results</a><span>2026-05 · Q4 FY2026 net sales rose 47% to $954.4M, driven primarily by strong demand from data center customers.</span></li><li id="src-modine-cdu"><a href="https://investors.modine.com/news/news-details/2024/Airedale-by-Modine-Launches-1MW-Cooling-Distribution-Unit/default.aspx">Modine Investor Relations · Airedale by Modine Launches 1MW Cooling Distribution Unit</a><span>2024-09-17 · Airedale by Modine launched a global 1MW CDU for liquid cooling in data centers.</span></li><li id="src-nvent-q1-2026"><a href="https://s22.q4cdn.com/268397047/files/doc_financials/2026/q1/2026-Q1-Earnings-Deck.pdf">nVent Investor Relations · nVent First Quarter 2026 Earnings Presentation</a><span>2026-05-01 · Q1 2026 sales were $1.2B, up 53%; organic orders rose about 40%; backlog was $2.6B.</span></li><li id="src-nvent-cdu"><a href="https://www.nvent.com/en-us/data-solutions/coolant-distribution-unit">nVent · Coolant Distribution Units for Data Center Cooling</a><span>current · nVent CDU product page maps CDUs to FWS/TCS separation, pressure, flow, and temperature control.</span></li><li id="src-siemens-nvent-nvidia-architecture"><a href="https://press.siemens.com/global/en/pressrelease/siemens-and-nvent-release-joint-reference-architecture-purpose-built-nvidia-ai-data">Siemens · Siemens and nVent to release joint reference architecture for NVIDIA AI data centers</a><span>2026-01 · Siemens and nVent combined electrical systems with nVent liquid cooling for 100MW NVIDIA GB200 NVL72-oriented AI data center architecture.</span></li><li id="src-schneider-motivair-portfolio"><a href="https://www.se.com/us/en/about-us/newsroom/news/press-releases/schneider-electric-unveils-liquid-cooling-portfolio-with-motivair-featuring-dedicated-solutions-and-services-for-hpc-and-ai-workloads-68da975376d417f4a10de42c">Schneider Electric · Schneider Electric Unveils Liquid Cooling Portfolio with Motivair</a><span>2025-09 · Schneider portfolio includes CDUs, rear-door heat exchangers, HDUs, cold plates, chillers, software, and services after Motivair acquisition.</span></li><li id="src-schneider-q1-2026"><a href="https://www.se.com/ww/en/assets/pdf/release-q1-revenues-2026">Schneider Electric · Schneider Electric Q1 2026 Revenues</a><span>2026-04-30 · Q1 2026 revenues reached EUR 9.8B, up 11.2% organically; Energy Management rose 12.8%, led by Data Center.</span></li><li id="src-eaton-q1-2026"><a href="https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-reports-record-first-quarter-2026-results.html">Eaton · Eaton Reports Record First Quarter 2026 Results</a><span>2026-05-05 · Eaton reported Q1 2026 sales up 17%, Electrical Americas twelve-month rolling average orders up 42% driven by data center momentum, and Electrical backlog up 48%.</span></li><li id="src-eaton-boyd-2026"><a href="https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-completes-acquisition-of-leading-liquid-cooling-solutions-provider-boyd-thermal.html">Eaton · Eaton completes acquisition of Boyd Thermal</a><span>2026-03 · Eaton acquired Boyd Thermal, creating a grid-to-chip solution for data centers.</span></li><li id="src-eaton-filtration"><a href="https://www.eaton.com/content/dam/eaton/products/filtration-solutions/filter-systems-and-strainers/filters-and-strainers/manual-pipeline-strainers/brochures/eaton-liquid-cooling-filtration-in-data-centers-application-brief-en.pdf">Eaton · Liquid Cooling Filtration in Data Centers Application Brief</a><span>2026-06 · Filtration protects heat exchangers, pumps, and IT cooling hardware in CWS, FWS, and TCS loops.</span></li><li id="src-emcor-q1-2026"><a href="https://emcorgroup.com/investor-relations/press-releases/2026-news/emcor-group-inc-reports-first-quarter-2026-results">EMCOR Group · EMCOR Group Reports First Quarter 2026 Results</a><span>2026-04-29 · Q1 2026 revenue reached $4.63B and remaining performance obligations were $15.62B, up 32.9% year over year.</span></li><li id="src-emcor-mission-critical"><a href="https://emcorgroup.com/missioncritical">EMCOR Group · Mission Critical Data Center Capabilities</a><span>current · EMCOR describes full-lifecycle data center services from design and construction through hardware installation, maintenance, and monitoring.</span></li><li id="src-comfort-q1-2026"><a href="https://investors.comfortsystemsusa.com/news-releases/news-release-details/comfort-systems-usa-reports-first-quarter-2026-results">Comfort Systems USA · Comfort Systems USA Reports First Quarter 2026 Results</a><span>2026-04-23 · Backlog was $12.45B at March 31, 2026, versus $6.89B a year earlier.</span></li><li id="src-comfort-offsite"><a href="https://comfortsystemsusa.com/what-we-do/modular-construction/off-site-construction-products/">Comfort Systems USA · Off-site Construction Products</a><span>current · Comfort&#x27;s modular product list includes central energy plants, central utility plants, data centers, super skids, electrical solutions, and immersion cooling.</span></li><li id="src-dover-q1-2026"><a href="https://investors.dovercorporation.com/news-releases/news-release-details/dover-reports-first-quarter-2026-results">Dover · Dover Reports First Quarter 2026 Results</a><span>2026-04-23 · Q1 2026 revenue was $2.1B, up 10%, with 5% organic growth.</span></li><li id="src-cpc-qds"><a href="https://www.cpcworldwide.com/Liquid-Cooling/Computing/Data-Centers">CPC / Dover · Liquid Cooling Quick Disconnects for Data Centers</a><span>current · CPC Everis quick disconnects are purpose-built for dripless liquid cooling in mission-critical data center systems.</span></li><li id="src-badger-data-centers"><a href="https://www.badgermeter.com/markets/data-centers/">Badger Meter · Data Center Cooling &amp; Water Management Solutions</a><span>current · Badger Meter offers water quality, gas, and flow monitoring for data center cooling, retrofit, and modernization projects.</span></li><li id="src-gf-data-centers"><a href="https://www.gfps.com/en-us/industries/data-centers.html">GF Piping Systems · Data Centers</a><span>current · GF supports CWS, FWS, and TCS applications from chiller to chip with flow infrastructure.</span></li><li id="src-belimo-data-centers"><a href="https://www.belimo.com/us/en_US/products/solutions/data-center-cooling">Belimo · Data Center Cooling Solutions</a><span>current · Belimo provides actuators, sensors, meters, and control valves for liquid cooling and data-center thermal control.</span></li></ol>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

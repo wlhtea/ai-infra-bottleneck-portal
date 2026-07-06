@@ -1,0 +1,172 @@
+node_id: final-synthesis-late-public-refresh-20260701
+node_type: judgment
+status: locked
+evidence_grade: primary_indirect
+theme: AI infrastructure
+run_id: ai-infra-2026-07-01
+stage_id: 08-final-ranking
+created_at: '2026-07-01T23:05:00+08:00'
+updated_at: '2026-07-01T23:05:00+08:00'
+summary: 'Final synthesis after public metric refresh: public evidence now supports mechanism confidence for all nine requested
+  L5 nodes; most true proof remains L7 operating metrics for company/customer diligence.'
+top_bottleneck_layers:
+- rank: 1
+  layer: High-layer AI package substrate / SAP / large-area FCBGA
+  status: locked_true_bottleneck
+  why: 'Strongest public primary evidence: Ibiden states SAP demand expected to exceed industry capacity and AI substrate
+    load rises with package size/layers; capex relief starts over years.'
+  must_prove_next:
+  - l7-sap-tool-utilization-layer-count
+  - l7-sap-cycle-time-per-substrate-area
+  - l7-large-fcbga-coplanarity-reject-rate
+- rank: 2
+  layer: HBM KGD/KGS/KGSD test throughput and ATE/probe/handler OEE
+  status: locked_true_bottleneck_with_l7_frontier
+  why: Teradyne/Advantest/FormFactor/SWTest evidence ties HBM scale to multi-insertion test, pin/power/site parallelism, WLBI
+    and post-singulated testing.
+  must_prove_next:
+  - l7-hbm-test-cycle-time-cost-of-test
+  - l7-hbm-ate-site-parallelism-oee
+  - l7-post-dicing-escape-retest-rate
+- rank: 3
+  layer: HBM stack bonding / underfill / thermal-warpage / hybrid-bonding route
+  status: true_bottleneck_mechanism_provisional_metrics
+  why: MR-MUF, TC-NCF and hybrid bonding evidence shows stack-height heat, void, warpage and thermal-resistance mechanisms;
+    production yield/scrap remains private.
+  must_prove_next:
+  - l7-underfill-void-defect-pareto
+  - l7-stack-height-warpage-reject-window
+  - l7-hbm-hybrid-bonding-defect-density-yield
+- rank: 4
+  layer: HV transformer/switchgear test field and FAT/test-bay calendar
+  status: locked_mechanism_partial_duration_proof
+  why: DOE names LPT testing capacity as a bottleneck and gives public duration/test-bed evidence, but queue/utilization remains
+    missing.
+  must_prove_next:
+  - l7-lpt-test-bay-utilization-queue
+  - l7-fat-witness-calendar-bottleneck
+  - l7-impulse-heatrun-pd-duration
+- rank: 5
+  layer: InP 200G EML / CW-UHP laser capacity for 1.6T and CPO
+  status: true_bottleneck_provisional_metrics
+  why: Lumentum/Coherent and product evidence show InP/EML/CW ramp pressure; allocation, lead time and burn-in yield still
+    needed.
+  must_prove_next:
+  - l7-200g-eml-qualified-leadtime-allocation
+  - l7-200g-eml-burnin-yield-field-failure
+  - l7-inp-epi-6inch-yield-transition
+- rank: 6
+  layer: CPO external laser / ELSFP power budget, blindmate and serviceability
+  status: provisional_true_bottleneck_pending_runtime_adoption
+  why: OIF standards make field-replaceable external lasers, CMIS, power classes and CPO optical-loss budget explicit; field
+    MTTR/adoption not yet public.
+  must_prove_next:
+  - l7-elsfp-power-budget-margin-by-platform
+  - l7-blindmate-insertion-loss-cycle-failure
+  - l7-elsfp-cmis-alarm-rma-interoperability
+- rank: 7
+  layer: Liquid cooling TCS/FWS interface and retrofit commissioning/MOP
+  status: high_confidence_deployment_bottleneck_metrics_missing
+  why: OCP/ASHRAE/Uptime/Vertiv evidence supports flushing, filtration, water chemistry, MOP/ATP and FWS headroom gates; project-level
+    pass rates are missing.
+  must_prove_next:
+  - l7-tcs-flush-pass-rate-rework
+  - l7-fws-flow-headroom-site-upgrade-capex
+  - l7-cxp-ist-crew-utilization-backlog
+- rank: 8
+  layer: RoCE/IB congestion, collective telemetry and effective GPU utilization
+  status: near_bottleneck_not_top_physical_gate
+  why: Meta/Alibaba/MRC/RECC/PC4 prove utilization/tail-latency/telemetry gates, but this protects effective capacity rather
+    than constraining physical shipments.
+  must_prove_next:
+  - l7-network-telemetry-mttr-job-failure
+  - l7-pfc-watchdog-buffer-alarm-root-cause
+  - l7-sharp-nccl-benefit-by-collective-type
+recursive_tree_summary:
+  tree_shape: L0 AI infra expansion -> L1 rack-scale/power-first/package shift -> L2 memory-packaging, power, optics/network,
+    facility cooling, software/control -> L3/L4 subsystems -> L5 requested bottlenecks -> L6 mechanisms -> L7 metric proof
+    targets.
+  latest_counts_after_this_pass: 188 nodes after adding one evidence node, one synthesis node and three non-duplicative L7 proof targets; active frontier expands
+    to 68.
+  main_change: No top-layer rerank reversal; public evidence sharpens which L7 metrics are still required before company work.
+pruned_or_lower_ranked_branches:
+- node: l2-generic-gpu-supply
+  reason: Too broad; split into die, HBM, packaging, substrate, test and rack integration.
+- node: l2-generic-data-center-capacity
+  reason: Too broad; real gates are power, cooling, land/water/permits, construction and commissioning.
+- node: l3-dcim-aiops
+  reason: Competitive software layer; important but not current hard supply-chain bottleneck.
+- node: l5-copos-panel-glass-core-substitution
+  reason: Route-around worth tracking, but today it is a longer-cycle substitution branch rather than current locked bottleneck.
+- node: generic CPO adoption story
+  reason: Pruned as a broad story unless mapped to ELSFP optical margin, blindmate/serviceability, CMIS and field MTTR.
+still_worth_splitting:
+- l7-hbm-ate-site-parallelism-oee
+- l7-hbm-hybrid-bonding-throughput-cost-per-stack
+- l7-sap-tool-utilization-layer-count
+- l7-lpt-test-bay-utilization-queue
+- l7-200g-eml-qualified-leadtime-allocation
+- l7-elsfp-cmis-alarm-rma-interoperability
+- l7-tcs-flush-pass-rate-rework
+- l7-cxp-ist-crew-utilization-backlog
+- l7-pfc-watchdog-buffer-alarm-root-cause
+evidence_gaps:
+- HBM KGS/KGSD cycle time by insertion, ATE OEE, WLBI dwell, post-singulated handler utilization and escape/retest rate.
+- HBM underfill void pareto, 12H/16H route-specific yield/scrap, hybrid-bonding defect density and thermal-resistance genealogy.
+- Substrate SAP utilization by layer/area, large FCBGA coplanarity reject rate, warpage metrology queue and customer allocation/LTA/prepayment.
+- HV test-bay utilization, queue days, FAT witness calendar and impulse/heat-run/PD retest probability.
+- 200G EML qualified lead time, customer allocation, burn-in yield, reliability-screen capacity and InP epi defect/yield.
+- ELSFP platform optical margin, blindmate insertion-loss drift, field replacement MTTR, CMIS interoperability and connector
+  damage rate.
+- CxP/IST crew backlog, MOP approval cycle, live-site change-window scarcity, ATP reject/rework and TCS flush first-pass rate.
+- FWS headroom shortfall, upgrade capex per MW/rack, particle/filter trend, water-chemistry incidents and cold-plate blockage
+  incidents.
+- Telemetry-driven MTTR reduction, root-cause coverage, INT/PFC production deployment share, SHARP/SAT contention and UEC/UET
+  versus MRC production comparison.
+company_diligence_conditions:
+- Map each company to a named L6/L7 node, not to generic AI infrastructure.
+- 'Require at least one observed metric: utilization/OEE, yield/retest, lead time/allocation, backlog/prepayment, field failure/MTTR,
+  ATP reject/rework or customer qualification/AVL.'
+- Prove revenue/order exposure at the exact bottleneck layer and distinguish internal captive use from merchant opportunity.
+- Verify expansion timing and customer qualification timing; capex announcement without qualified ramp is insufficient.
+- 'Show substitution penalty: performance, power, density, reliability, schedule, warranty or customer acceptance.'
+- Only after those checks compare gross-margin capture, pricing power, working capital and valuation.
+self_questions:
+  can_decompose_further: yes, but the next material decomposition is mostly company/customer metric diligence rather than
+    more public mechanism search.
+  real_breakpoint: 'The hard breakpoint is L7 operating proof at each scarce process: OEE/utilization, queue, yield, lead
+    time, MTTR, ATP pass rate or customer qualification.'
+  evidence:
+  - source-public-metric-refresh-20260701
+  - source-late-evidence-topup-20260701
+  - source-l7-proof-targets
+  - L6/L7 node files under 03-recursive-decomposition
+  alternative_route: Proceed to company diligence only with L7 metric gates; keep additional public search for standards/papers
+    as supporting, not decisive, evidence.
+  falsification: Companies/customers disclose normal lead times, abundant qualified capacity, low retest/rework/MTTR, or route-arounds
+    that remove the bottleneck without penalty.
+  q1_breaks_if_demand_2x: Substrate SAP, HBM test OEE, stack thermal/yield, HV test bays, InP/EML allocation, ELSFP optical
+    margin, liquid commissioning and network MTTR/utilization break before broad stories do.
+  q2_smallest_constraint: The active L7 proof target list, especially the nine still-worth-splitting nodes.
+  q3_constraint_types:
+  - process
+  - equipment
+  - material
+  - qualification
+  - software
+  - data
+  - talent
+  - customer_workflow
+  q4_expansion_time: Usually quarters-to-years for physical/test/qualification layers; software controls can move faster but
+    do not remove the physical gates.
+  q5_substitution_route: Substitutions exist but carry density, performance, schedule, power, field-service or qualification
+    penalties.
+  q6_urgency_evidence:
+  - See source-public-metric-refresh-20260701 for current public evidence map.
+  q7_disproof: Direct L7 metrics show no binding constraint.
+  q8_deeper_upstream: Further upstream proof now equals company/customer diligence metrics and selected private/channel checks.
+next_actions:
+- Design a company diligence packet per top L7 gate.
+- Start with substrate SAP, HBM test OEE and HBM stack yield before optical/network second-order names.
+- For liquid/power deployment companies, demand project-level commissioning/test queue evidence.
+- For network/software companies, demand utilization lift, MTTR/root-cause coverage and paid attach or procurement proof.

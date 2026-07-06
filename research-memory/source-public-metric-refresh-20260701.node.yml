@@ -1,0 +1,252 @@
+node_id: source-public-metric-refresh-20260701
+node_type: evidence
+status: locked
+evidence_grade: technical_reference
+theme: AI infrastructure
+run_id: ai-infra-2026-07-01
+stage_id: 04-source-ledger
+created_at: '2026-07-01T23:05:00+08:00'
+updated_at: '2026-07-01T23:05:00+08:00'
+summary: Public-source metric refresh after Exa MCP and sub-agent searches; it upgrades several mechanism proofs but leaves
+  most L7 operating metrics blocked for company/customer diligence.
+supports_nodes:
+- l5-hbm-kgd-kgs-test-throughput
+- l5-hbm-stack-bonding-underfill-thermal-warpage
+- l5-high-layer-ai-package-substrate
+- l5-hv-test-field-capacity
+- l5-inp-eml-cw-laser-supply
+- l5-cpo-external-laser-elsfp
+- l5-retrofit-commissioning-labor-mop
+- l5-facility-water-loop-tcs-fws-interface
+- l5-roce-ib-congestion-collective-telemetry
+search_path:
+- agent-reach doctor confirmed Exa via mcporter and web/Jina Reader available
+- main-agent Exa advanced search across HBM test, HBM thermal/bonding, substrate, HV test, liquid cooling, optics/CPO and
+  network control
+- sub-agent HBM/package evidence packet
+- sub-agent optics/CPO/network evidence packet
+- sub-agent power/liquid/commissioning evidence packet
+source_groups:
+  hbm_test:
+  - url: https://www.swtest.org/library/2025proc/pdf/P01_04_%20LIAO_SWTest-2025.pdf
+    date: '2025'
+    type: technical_conference
+    use: HBM KGD/KGS demand, die-carrier test cell, DFT pad and micro-bump probing, HBM4 16-high and 8-channel parallel test
+      context.
+  - url: https://investors.teradyne.com/news-events/press-releases/detail/419/teradyne-unveils-magnum-7h---the-next-generation-memory-tester-for-high-bandwidth-memory-devices
+    date: '2025-08-04'
+    type: supplier_primary
+    use: Magnum 7H covers base-die wafer, pre-singulated KGSD and post-singulated test; states 4.5Gbps, 9,216 digital pins,
+      2,560 power pins and 1.6x throughput.
+  - url: https://www.advantest.com/document/en/investors/ir-library/briefing/E_IR_technical_briefing_231129.pdf
+    date: '2023-11-29'
+    type: supplier_primary
+    use: HBM post-stacking extra insertions, longer test time, and power/current effects on parallelism.
+  - url: https://www.formfactor.com/blog/2026/high-bandwidth-memory-testing-why-early-test-strategies-are-critical-for-yield-cost-and-performance/
+    date: '2026-05-12'
+    type: supplier_technical
+    use: Early HBM test strategy, WLBI, thermal/electrical/alignment/throughput constraints.
+  hbm_stack_thermal_bonding:
+  - url: https://doi.org/10.1109/ectc51909.2023.00151
+    date: '2023-05-01'
+    type: technical_paper
+    use: MR-MUF 8Hi HBM demonstration and reported 14C lower maximum junction temperature versus TC-NCF under same DRAM condition.
+  - url: https://news.skhynix.com/rulebreaker-revolutions-mr-muf-unlocks-hbm-heat-control/
+    date: '2024-07-30'
+    type: supplier_primary
+    use: MR-MUF framed around heat and warpage; 12-layer thinning increases warpage risk; Advanced MR-MUF EMC heat property
+      improvement.
+  - url: https://www.mdpi.com/2079-9292/14/13/2682
+    date: '2025-07-02'
+    type: technical_review
+    use: HBM hybrid bonding thermal review; >12-layer stack thermal resistance and thermomechanical stress remain public-data
+      gaps.
+  - url: https://doi.org/10.1109/ectc51687.2025.00276
+    date: '2025-05-27'
+    type: technical_paper
+    use: Hybrid-bonded HBM process flows affect thermal resistance; exact production metrics still not public in abstract-level
+      evidence.
+  substrate:
+  - url: https://www.ibiden.com/ir/items/en_kessannsetsumeiFY2025.pdf
+    date: '2026-05-12'
+    type: company_primary
+    use: AI package substrates become larger/more multilayer; SAP demand expected to exceed industry capacity; AI server substrate
+      load indexed CY24=1 to CY28=2.5.
+  - url: https://www.ibiden.com/ir/items/icpkggcapitalinvestment2026.pdf
+    date: '2026-02-03'
+    type: company_primary
+    use: 500B yen FY2026-2028 high-performance IC package substrate investment; production planned from FY2027.
+  - url: https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm
+    date: current
+    type: foundry_primary
+    use: CoWoS package size and RDL/interposer routes explain why large high-layer substrate load rises with AI package scaling.
+  - url: https://www.ajinomoto.com/assets/pdf/aboutus/outcome/ar2023en_p052-055.pdf
+    date: '2023'
+    type: company_primary
+    use: ABF as de facto material for high-performance semiconductor package substrates.
+  hv_test_power:
+  - url: https://www.energy.gov/sites/default/files/2024-12/Electric%20Grid%20Supply%20Chain%20Report%20-%20Final%5B1%5D.pdf
+    date: '2022-02-24'
+    type: government_primary
+    use: DOE names LPT testing capacity as a major bottleneck; LPT tests can take about a week, other transformers about 24
+      hours, and manufacturers often have one or two test beds.
+  - url: https://www.energy.gov/sites/default/files/2024-10/EXEC-2022-001242%20-%20Large%20Power%20Transformer%20Resilience%20Report%20signed%20by%20Secretary%20Granholm%20on%207-10-24.pdf
+    date: '2024-07-05'
+    type: government_primary
+    use: LPT long replacement lead times and resilience pressure support urgency, but not factory queue utilization.
+  - url: https://www.gao.gov/assets/d23106180.pdf
+    date: 2023-08
+    type: government_primary
+    use: Transformer reserve and availability context; useful for power-delivery risk triangulation.
+  liquid_cooling_commissioning:
+  - url: https://www.opencompute.org/documents/ocp-document-submission-guidelines-for-pre-commission-preparation-of-technology-cooling-system-tcs-row-manifolds-revq-pdf-1
+    date: '2025-03-17'
+    type: standard_technical
+    use: TCS precommissioning includes hydrotesting, cleaning, flushing and commissioning preparation.
+  - url: https://www.opencompute.org/documents/ocp-modular-tcs-rev-1-final-2025-pdf
+    date: '2025-08-25'
+    type: standard_technical
+    use: Modular TCS cloud-scale guidance; TCS cleanliness tighter than FWS; common <=25um and side-stream <5um requirements.
+  - url: https://www.opencompute.org/documents/ocp-acs-connection-guidance-acf-wp-05032022-pdf
+    date: '2022-04-25'
+    type: standard_technical
+    use: Vendor liquid-cooling solutions connect to FWS/CWS through standardized facility interfaces.
+  - url: https://www.vertiv.com/495c58/globalassets/products/thermal-management/high-density-solutions/vertiv-coolphase-cdu/guidelines-for-deployment-of-single-phase-technology-cooling-system-sl-800562.pdf
+    date: '2025'
+    type: supplier_technical
+    use: Installer guidance for flushing, filling, testing and other TCS deployment tasks.
+  optics_cpo_laser:
+  - url: https://www.oiforum.com/wp-content/uploads/OIF-ELSFP-02.0.pdf
+    date: 2025-01
+    type: standard_primary
+    use: ELSFP defined as field-replaceable external CW laser with blindmate, CMIS and power classes 11/14/17/20/23/26 dBm.
+  - url: https://www.oiforum.com/wp-content/uploads/OIF-Co-Packaging-3.2T-Module-01.0.pdf
+    date: 2023-03
+    type: standard_primary
+    use: 3.2T CPO module external light source via 4/8 PM fibers; example includes 9 dB split loss plus 3 dB modulation loss.
+  - url: https://s21.q4cdn.com/377324469/files/doc_presentations/2026/2026-Lumentum-at-OFC_final.pdf
+    date: 2026-03
+    type: company_primary
+    use: EML shipments FY20-FY26E over 8x; CY26-end EML unit capacity over 50% above CY25-end; AI data-center InP optical
+      lane demand about 85% CAGR.
+  - url: https://www.coherent.com/content/dam/coherent/site/en/documents/investors/investor-presentations/2026/march-17/OFC-2026-Investor%20event-deck-vf.pdf
+    date: '2026-03-17'
+    type: company_primary
+    use: 6-inch InP ramp, 100G/200G/400G EML, high-power CW DFB/ELS production and AI data-center CPO order signal.
+  - url: https://www.lumentum.com/en/products/eml-200g-pam4-cwdm-laser
+    date: current
+    type: supplier_product
+    use: 200G PAM4 CWDM EML for 1.6T pluggables, 115GBd PAM4 and DR/FR links up to 2km.
+  network_control:
+  - url: https://cs.stanford.edu/~keithw/sigcomm2024/sigcomm24-final246-acmpaginated.pdf
+    date: '2024-08-04'
+    type: cloud_production_paper
+    use: Meta 400G RoCE production clusters; E-ECMP/QP scaling AllReduce uplift up to 40%; CTS and PFC/NIC pause telemetry.
+  - url: https://ennanzhai.github.io/pub/sigcomm24-hpn.pdf
+    date: '2024-08-04'
+    type: cloud_production_paper
+    use: Alibaba HPN 15K GPU pod and eight-month production; LLM training throughput 14.9% above traditional DC network; fault
+      cost 20x.
+  - url: https://arxiv.org/html/2605.04333
+    date: 2026-05
+    type: technical_paper
+    use: MRC/SRv6 for resilient AI supercomputer networking; multipath transport and path load-balancing address tail latency.
+  - url: https://doi.org/10.1145/3696402
+    date: '2024-11-25'
+    type: technical_paper
+    use: RECC on commercial RNICs reduces tail latency and pause duration versus DCQCN in ML workloads; supports telemetry/control-loop
+      mechanism.
+  - url: https://doi.org/10.1109/infocom55648.2025.11044740
+    date: '2025-05-19'
+    type: technical_paper
+    use: PC4 collective-aware congestion control reports 72% all-to-all tail FCT reduction versus DCQCN in evaluation.
+evidence_added_by_node:
+  l5-hbm-kgd-kgs-test-throughput: 'Upgraded mechanism confidence: public sources now name KGSD/post-singulated test, pin/power/site
+    parallelism, WLBI and throughput. Still lacks production cycle time and OEE.'
+  l5-hbm-stack-bonding-underfill-thermal-warpage: 'Upgraded route-specific mechanism confidence: MR-MUF/TC-NCF/hybrid bonding
+    all point to heat, warpage, stack height and thermal resistance. Still lacks 12H/16H production yield and defect pareto.'
+  l5-high-layer-ai-package-substrate: 'Remains strongest locked L5: Ibiden states SAP demand expected to exceed industry capacity
+    and AI server substrate load rises materially; capex timing shows relief is long-cycle.'
+  l5-hv-test-field-capacity: 'Adds partial public duration proof: DOE states LPT testing can take about a week, other transformers
+    about 24 hours, and manufacturers often have one or two test beds. Queue/utilization still missing.'
+  l5-inp-eml-cw-laser-supply: Lumentum/Coherent 2026 OFC materials strengthen InP/EML/CW as wafer/laser/chip capacity bottleneck,
+    but lead-time/allocation/yield remain private.
+  l5-cpo-external-laser-elsfp: OIF ELSFP and 3.2T CPO sources make power budget/routing loss/blindmate/serviceability a real
+    engineering gate; field MTTR and adoption remain unproven.
+  l5-retrofit-commissioning-labor-mop: ASHRAE/Uptime/OCP/DCD/Vertiv evidence supports MOP/ATP/commissioning gate in live retrofit,
+    but staffing backlog and ATP rework rates are not public.
+  l5-facility-water-loop-tcs-fws-interface: OCP evidence strongly supports FWS/TCS interface, cleanliness, filtration and
+    flow/delta-T headroom as deployment constraints; site headroom and flush pass-rate remain missing.
+  l5-roce-ib-congestion-collective-telemetry: Meta/Alibaba/MRC/RECC/PC4 show effective-capacity gate through utilization/tail-latency/telemetry,
+    not top physical shipment gate.
+metric_status_updates:
+- node: l7-impulse-heatrun-pd-duration
+  new_evidence_grade: primary_indirect
+  status: blocked
+  reason: Public duration evidence exists, but retest probability and queue/utilization remain missing.
+- node: l7-elsfp-power-budget-margin-by-platform
+  new_evidence_grade: technical_reference
+  status: blocked
+  reason: OIF 3.2T IA provides split/modulation loss example, but platform-level power margin distribution remains missing.
+- node: l7-network-telemetry-mttr-job-failure
+  new_evidence_grade: primary_indirect
+  status: blocked
+  reason: Meta/Alibaba provide production performance/telemetry signals, but MTTR/root-cause coverage metric remains missing.
+self_questions:
+  can_decompose_further: yes; only non-duplicative L7 proof nodes should be added because most new ideas map to existing L7
+    frontier.
+  real_breakpoint: 'The remaining breakpoint is not whether the mechanism exists; it is operating proof: utilization, OEE,
+    queue, yield, lead time, failure, MTTR, ATP reject or customer qualification.'
+  evidence:
+  - Primary/technical public sources now support HBM test, HBM thermal/bonding, substrate SAP, LPT test duration, OCP liquid
+    commissioning, OIF ELSFP/CPO power loss and cloud-network performance mechanisms.
+  - 'Sub-agents independently converged on the same boundary: public evidence can strengthen mechanism confidence but cannot
+    close most L7 operating metrics.'
+  alternative_route: Keep public-source mechanism nodes as industry-layer evidence, then move to company/customer diligence
+    for L7 metrics.
+  falsification: Supplier/customer operating metrics show normal utilization, no queue, no yield loss, low failure/MTTR burden,
+    or route-arounds with no performance/cost/customer penalty.
+  q1_breaks_if_demand_2x: If demand doubles, the stress moves from broad component categories into test OEE, substrate SAP
+    load, high-voltage test beds, EML/InP allocation, ELSFP optical margin, TCS/FWS commissioning and network MTTR/utilization.
+  q2_smallest_constraint: Per-node L7 operating metrics listed in active frontier and three new non-duplicative L7 nodes.
+  q3_constraint_types:
+  - evidence
+  - process
+  - equipment
+  - data
+  - qualification
+  - customer_workflow
+  - software
+  q4_expansion_time: Public sources imply quarters-to-years for equipment/capex/qualification layers, but each company diligence
+    must verify actual relief time.
+  q5_substitution_route: Shift-left HBM test, alternative underfill/bonding routes, glass/panel substrate, remote FAT/witness,
+    pluggables/SiPh, more ELS modules/lower split ratio, new liquid-ready sites, IB/MRC/UET/overprovisioning.
+  q6_urgency_evidence:
+  - Teradyne 1.6x throughput and high pin/power test platform disclosure.
+  - Ibiden SAP demand expected to exceed capacity and 500B yen substrate capex.
+  - DOE LPT testing duration/test-bed bottleneck evidence.
+  - OCP 2025 TCS precommissioning/filtration/cleanliness requirements.
+  - OIF ELSFP power classes and 3.2T CPO split/modulation loss example.
+  - Meta/Alibaba production AI network performance and telemetry evidence.
+  q7_disproof: Direct operating metrics contradict the named queue/yield/OEE/MTTR/qualification constraint.
+  q8_deeper_upstream: At this point deeper upstream is mostly company/customer metric collection, except the three added L7
+    nodes that were missing from the tree.
+open_gaps:
+- HBM KGS/KGSD cycle time by insertion, ATE OEE, WLBI dwell, post-singulated handler utilization and escape/retest rate.
+- HBM underfill void pareto, 12H/16H route-specific yield/scrap, hybrid-bonding defect density and thermal-resistance genealogy.
+- Substrate SAP utilization by layer/area, large FCBGA coplanarity reject rate, warpage metrology queue and customer allocation/LTA/prepayment.
+- HV test-bay utilization, queue days, FAT witness calendar and impulse/heat-run/PD retest probability.
+- 200G EML qualified lead time, customer allocation, burn-in yield, reliability-screen capacity and InP epi defect/yield.
+- ELSFP platform optical margin, blindmate insertion-loss drift, field replacement MTTR, CMIS interoperability and connector
+  damage rate.
+- CxP/IST crew backlog, MOP approval cycle, live-site change-window scarcity, ATP reject/rework and TCS flush first-pass rate.
+- FWS headroom shortfall, upgrade capex per MW/rack, particle/filter trend, water-chemistry incidents and cold-plate blockage
+  incidents.
+- Telemetry-driven MTTR reduction, root-cause coverage, INT/PFC production deployment share, SHARP/SAT contention and UEC/UET
+  versus MRC production comparison.
+next_actions:
+- Use active L7 frontier as company-diligence checklist; do not start stock ranking from theme adjacency.
+- 'Prioritize company/customer metric collection for top layers: substrate SAP, HBM test OEE, HBM stack yield, HV test queue,
+  EML/InP allocation, TCS/FWS commissioning and network MTTR/utilization.'
+- Treat secondary capacity estimates as leads unless confirmed by filings, supplier presentations, standards, project documents
+  or customer disclosures.

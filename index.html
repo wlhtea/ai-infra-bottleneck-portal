@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 基建 8 个瓶颈：递归产业链拆解与股票候选导航</title>
+  <style>
+    :root {
+      --ink: #17201d;
+      --muted: #62706b;
+      --soft: #f4f7f5;
+      --panel: #ffffff;
+      --line: #dce4df;
+      --accent: #167a68;
+      --accent-2: #2f6ed3;
+      --warm: #bd6b2f;
+      --red: #b94747;
+      --green-soft: #e6f3ef;
+      --blue-soft: #eaf1fb;
+      --warm-soft: #fff1e5;
+      --red-soft: #faeaea;
+      --shadow: 0 18px 48px rgba(23, 32, 29, .09);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(230, 243, 239, .78), rgba(255, 255, 255, 0) 420px),
+        var(--soft);
+      font: 15px/1.68 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    p { margin: 0 0 12px; }
+    h1, h2, h3, h4 { margin: 0; line-height: 1.18; letter-spacing: 0; }
+    h1 { font-size: clamp(34px, 5vw, 64px); max-width: 1040px; }
+    h2 { font-size: clamp(24px, 3vw, 38px); margin-bottom: 14px; }
+    h3 { font-size: 19px; margin-bottom: 9px; }
+    h4 { font-size: 15px; margin: 0 0 8px; }
+    ul { margin: 0; padding-left: 18px; }
+    li { margin: 4px 0; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 28px;
+      background: rgba(255, 255, 255, .88);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: conic-gradient(from 210deg, var(--accent), #78b9aa, var(--accent-2), var(--accent));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55);
+    }
+
+    .topnav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .topnav a, .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #2c3934;
+      font-size: 13px;
+      font-weight: 750;
+      white-space: nowrap;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .topnav a:hover, .button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(22, 122, 104, .36);
+      background: var(--green-soft);
+    }
+
+    .button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .button.secondary {
+      background: var(--blue-soft);
+      border-color: #c9d8f2;
+      color: #163e78;
+    }
+
+    .page { max-width: 1280px; margin: 0 auto; padding: 32px 28px 56px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, .72fr);
+      gap: 24px;
+      align-items: stretch;
+      padding: 40px 0 26px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      color: var(--accent);
+      font-weight: 850;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .hero-lead {
+      max-width: 880px;
+      margin: 18px 0 22px;
+      color: #394742;
+      font-size: 18px;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+    .hero-card {
+      background: rgba(255, 255, 255, .82);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      min-height: 100%;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .metric {
+      padding: 14px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .metric b {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric span { color: var(--muted); font-size: 12px; }
+
+    .section {
+      margin: 24px 0;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      scroll-margin-top: 86px;
+    }
+
+    .section.unframed {
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      padding: 10px 0;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .method-step, .mini-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 16px;
+    }
+
+    .method-step b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 9px;
+      border-radius: 7px;
+      background: var(--green-soft);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted { color: var(--muted); }
+    .note {
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      background: var(--green-soft);
+      border-radius: 0 8px 8px 0;
+      color: #2d4540;
+    }
+
+    .rank-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .95fr) minmax(360px, 1.05fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .bar-list { display: grid; gap: 11px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 34px minmax(130px, 210px) minmax(0, 1fr) 40px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .rank-no {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--soft);
+      font-weight: 850;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-label { font-weight: 760; }
+    .bar-track {
+      height: 13px;
+      border-radius: 999px;
+      background: #e7ece9;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), #76b7a8);
+      animation: growBar 1.2s cubic-bezier(.2, .75, .2, 1) forwards;
+    }
+
+    .bar-score {
+      color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 760;
+    }
+
+    @keyframes growBar { to { width: var(--w); } }
+
+    .pipeline {
+      width: 100%;
+      min-height: 360px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff, #f8fbf9);
+      overflow: hidden;
+    }
+
+    .flow-line {
+      stroke-dasharray: 9 10;
+      animation: dash 1.8s linear infinite;
+    }
+
+    @keyframes dash { to { stroke-dashoffset: -38; } }
+
+    .bottleneck-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .bottleneck-nav a {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-height: 74px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .bottleneck-nav a:hover {
+      transform: translateY(-2px);
+      border-color: rgba(22, 122, 104, .42);
+      box-shadow: 0 12px 24px rgba(23, 32, 29, .08);
+    }
+
+    .bottleneck-nav .num {
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--accent);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bottleneck-nav strong { display: block; line-height: 1.24; font-size: 13px; }
+    .bottleneck-nav span:last-child { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+
+    .bottleneck {
+      margin: 18px 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      scroll-margin-top: 86px;
+    }
+
+    .b-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      padding: 24px 26px;
+      background:
+        linear-gradient(135deg, rgba(22, 122, 104, .09), rgba(47, 110, 211, .08)),
+        #fff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .b-title {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .b-title .badge-num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .b-head h2 { margin-bottom: 8px; }
+    .b-score {
+      display: grid;
+      min-width: 128px;
+      padding: 12px;
+      border: 1px solid rgba(22, 122, 104, .2);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .76);
+      text-align: center;
+    }
+
+    .b-score b {
+      font-size: 34px;
+      line-height: 1;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .b-score span { color: var(--muted); font-size: 12px; }
+
+    .b-body { padding: 24px 26px 28px; }
+
+    .explain-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .explain {
+      min-height: 150px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .explain:nth-child(1) { background: var(--green-soft); }
+    .explain:nth-child(2) { background: var(--blue-soft); }
+    .explain:nth-child(3) { background: var(--warm-soft); }
+    .explain:nth-child(4) { background: #f7f7fb; }
+    .explain h3 { display: flex; align-items: center; gap: 8px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: #33413c;
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .chip.true { background: var(--green-soft); color: #115f52; border-color: #b9ddd4; }
+    .chip.near { background: var(--warm-soft); color: #8a4a1f; border-color: #efcfad; }
+    .chip.gap { background: var(--red-soft); color: #8a3232; border-color: #efc5c5; }
+
+    .stock-panel {
+      display: grid;
+      grid-template-columns: minmax(0, .8fr) minmax(320px, 1.2fr);
+      gap: 16px;
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafcfb;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--soft);
+      color: #3c4a45;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    .table-wrap { overflow-x: auto; }
+    .ticker {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #edf2f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: #24332e;
+      white-space: nowrap;
+    }
+
+    .tier {
+      display: inline-grid;
+      place-items: center;
+      min-width: 28px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tier.a { background: var(--accent); }
+    .tier.b { background: var(--accent-2); }
+    .tier.c { background: var(--warm); }
+
+    .term {
+      border-bottom: 1px dashed rgba(22, 122, 104, .78);
+      cursor: help;
+      position: relative;
+      font-weight: 760;
+    }
+
+    .term::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 9px);
+      transform: translateX(-50%) translateY(4px);
+      width: min(300px, 78vw);
+      padding: 10px 11px;
+      border-radius: 8px;
+      background: #17201d;
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.5;
+      font-weight: 500;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s ease, transform .15s ease;
+      z-index: 40;
+    }
+
+    .term:hover::after, .term:focus::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .evidence-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      background: #fff;
+    }
+
+    .evidence-card b { display: block; margin-bottom: 6px; }
+    .evidence-card span { color: var(--muted); font-size: 12px; }
+
+    .gap-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .gap-item {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .footer {
+      margin-top: 30px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .fade-in { animation: fadeIn .55s ease both; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 980px) {
+      .hero, .rank-layout, .stock-panel { grid-template-columns: 1fr; }
+      .grid-3, .evidence-grid, .bottleneck-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .explain-grid, .grid-2, .gap-list { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .topnav { width: 100%; }
+      .bar-row { grid-template-columns: 32px minmax(90px, 150px) minmax(0, 1fr) 36px; }
+    }
+
+
+
+    .section-headline {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .tree-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 280px;
+    }
+
+    .tree-stats span {
+      display: inline-flex;
+      gap: 5px;
+      align-items: baseline;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .tree-stats b { color: var(--accent); font-size: 14px; }
+
+    .tree-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .82);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    .tree-folder summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-weight: 850;
+    }
+
+    .tree-folder summary::-webkit-details-marker { display: none; }
+    .tree-folder summary:hover, .tree-file:hover { background: var(--green-soft); }
+    .tree-folder summary::before { content: "▾"; color: var(--accent); font-size: 12px; transition: transform .18s ease; }
+    .tree-folder:not([open]) > summary::before { transform: rotate(-90deg); }
+
+    .tree-children {
+      margin-left: 18px;
+      padding-left: 14px;
+      border-left: 1px dashed #cfdad4;
+    }
+
+    .tree-file {
+      display: grid;
+      grid-template-columns: 22px minmax(210px, .8fr) minmax(250px, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: #25332e;
+      white-space: nowrap;
+    }
+
+    .tree-icon { width: 22px; text-align: center; }
+    .tree-name { font-weight: 800; }
+    .tree-path { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+    .tree-count, .tree-badge {
+      margin-left: auto;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: #214b86;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .root-folder > summary { background: var(--green-soft); }
+
+    @media (max-width: 860px) {
+      .section-headline { flex-direction: column; }
+      .tree-stats { justify-content: flex-start; min-width: 0; }
+      .tree-file { grid-template-columns: 22px minmax(220px, 1fr) auto; }
+      .tree-path { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 20px 14px 40px; }
+      .topbar { padding: 10px 14px; }
+      .section, .b-body, .b-head { padding: 18px; }
+      .metric-grid, .grid-3, .evidence-grid, .bottleneck-nav { grid-template-columns: 1fr; }
+      .b-head { grid-template-columns: 1fr; }
+      .b-score { width: 100%; }
+      th, td { min-width: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-mark"></span>
+      <span>AI 基建瓶颈研究</span>
+    </a>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="#method">研究方法</a>
+      <a href="#ranking">瓶颈排序</a>
+      <a href="#bottlenecks">8 个瓶颈</a>
+      <a href="#evidence">证据与缺口</a>
+      <a href="#diligence">公司尽调条件</a>
+      <a href="#file-tree">目录树</a>
+      <a href="research-memory/ai-infra-research-index.md">研究索引</a>
+    </nav>
+  </header>
+
+  <main id="top" class="page">
+    <section class="hero">
+      <div class="fade-in">
+        <div class="eyebrow">Route scarcity first · 2026-07-02</div>
+        <h1>AI 基建 8 个瓶颈：从产业链递归拆解到股票候选页</h1>
+        <p class="hero-lead">
+          这份首页回答一个普通投资者最容易卡住的问题：为什么不是“GPU、数据中心、光模块、电力”这些大词，而是下面 8 个更窄的环节真正限制 AI 基建扩张。结论不是从热门股票倒推，而是从
+          <span class="term" data-tip="把 AI 基建扩张视为一个系统：算力、内存、封装、网络、电力、冷却、现场交付和软件运维同时变化。">系统变化</span>
+          开始，递归拆到会影响出货、良率、交付或有效 GPU 利用率的 L5/L6/L7 门槛。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#bottlenecks">查看 8 个瓶颈</a>
+          <a class="button secondary" href="#reports">打开股票筛选页</a>
+          <a class="button" href="#file-tree">查看目录树</a>
+          <a class="button" href="research-memory/final-synthesis-late-public-refresh-20260701.node.yml">最终综合节点</a>
+        </div>
+      </div>
+      <aside class="hero-card fade-in" style="animation-delay:.08s">
+        <h3>这份门户页做什么</h3>
+        <p class="muted">把已有研究工作区和 8 个股票页串成一个可阅读的报告入口：先讲瓶颈逻辑，再给公司页入口。</p>
+        <div class="metric-grid">
+          <div class="metric"><b>8</b><span>最终保留瓶颈层</span></div>
+          <div class="metric"><b>188</b><span>研究树节点规模</span></div>
+          <div class="metric"><b>68</b><span>仍需 L7 证明的前沿节点</span></div>
+          <div class="metric"><b>0</b><span>直接买卖建议</span></div>
+        </div>
+      </aside>
+    </section>
+
+
+    <section id="file-tree" class="section file-tree-section">
+      <div class="section-headline">
+        <div>
+          <h2>包内目录树 / File Tree</h2>
+          <p class="muted">这个区域把 zip 里的文件结构直接展示出来。点文件名可打开对应页面、图片或研究追溯文件，文件夹可展开/收起。</p>
+        </div>
+        <div class="tree-stats" aria-label="目录统计">
+          <span><b>16</b> 文件</span>
+          <span><b>8</b> 股票报告页</span>
+          <span><b>3</b> 研究记忆文件</span>
+          <span><b>9</b> HTML 页面</span>
+        </div>
+      </div>
+      <div class="tree-card">
+        <details class="tree-folder root-folder" open>
+          <summary><span class="tree-icon">🧭</span><span class="tree-name">ai-infra-bottleneck-portal-vercel-ready/</span><span class="tree-count">16 files</span></summary>
+          <div class="tree-children">
+            <details class="tree-folder" open><summary><span class="tree-icon">📁</span><span class="tree-name">research-memory/</span><span class="tree-count">3 files</span></summary><div class="tree-children"><a class="tree-file" href="research-memory/ai-infra-research-index.md"><span class="tree-icon">📝</span><span class="tree-name">ai-infra-research-index.md</span><span class="tree-path">research-memory/ai-infra-research-index.md</span><span class="tree-badge">研究记忆</span></a><a class="tree-file" href="research-memory/final-synthesis-late-public-refresh-20260701.node.yml"><span class="tree-icon">⚙️</span><span class="tree-name">final-synthesis-late-public-refresh-20260701.node.yml</span><span class="tree-path">research-memory/final-synthesis-late-public-refresh-20260701.node.yml</span><span class="tree-badge">研究记忆</span></a><a class="tree-file" href="research-memory/source-public-metric-refresh-20260701.node.yml"><span class="tree-icon">⚙️</span><span class="tree-name">source-public-metric-refresh-20260701.node.yml</span><span class="tree-path">research-memory/source-public-metric-refresh-20260701.node.yml</span><span class="tree-badge">研究记忆</span></a></div></details><details class="tree-folder" open><summary><span class="tree-icon">📁</span><span class="tree-name">stock-reports/</span><span class="tree-count">8 files</span></summary><div class="tree-children"><a class="tree-file" href="stock-reports/ai-fcbga-sap-substrate-report.html"><span class="tree-icon">🌐</span><span class="tree-name">ai-fcbga-sap-substrate-report.html</span><span class="tree-path">stock-reports/ai-fcbga-sap-substrate-report.html</span><span class="tree-badge">报告页</span></a><a class="tree-file" href="stock-reports/cpo_elsfp_power_budget_report_zh.html"><span class="tree-icon">🌐</span><span class="tree-name">cpo_elsfp_power_budget_report_zh.html</span><span class="tree-path">stock-reports/cpo_elsfp_power_budget_report_zh.html</span><span class="tree-badge">报告页</span></a><a class="tree-file" href="stock-reports/hbm-route-scarcity-report.html"><span class="tree-icon">🌐</span><span class="tree-name">hbm-route-scarcity-report.html</span><span class="tree-path">stock-reports/hbm-route-scarcity-report.html</span><span class="tree-badge">报告页</span></a><a class="tree-file" href="stock-reports/hbm-test-report.html"><span class="tree-icon">🌐</span><span class="tree-name">hbm-test-report.html</span><span class="tree-path">stock-reports/hbm-test-report.html</span><span class="tree-badge">报告页</span></a><a class="tree-file" href="stock-reports/hv-transformer-switchgear-test-field-fat-report.html"><span class="tree-icon">🌐</span><span class="tree-name">hv-transformer-switchgear-test-field-fat-report.html</span><span class="tree-path">stock-reports/hv-transformer-switchgear-test-field-fat-report.html</span><span class="tree-badge">报告页</span></a><a class="tree-file" href="stock-reports/inp-200g-eml-cw-uhp-laser-report.html"><span class="tree-icon">🌐</span><span class="tree-name">inp-200g-eml-cw-uhp-laser-report.html</span><span class="tree-path">stock-reports/inp-200g-eml-cw-uhp-laser-report.html</span><span class="tree-badge">报告页</span></a><a class="tree-file" href="stock-reports/liquid-cooling-tcs-fws-retrofit-report.html"><span class="tree-icon">🌐</span><span class="tree-name">liquid-cooling-tcs-fws-retrofit-report.html</span><span class="tree-path">stock-reports/liquid-cooling-tcs-fws-retrofit-report.html</span><span class="tree-badge">报告页</span></a><a class="tree-file" href="stock-reports/roce_ib_congestion_gpu_utilization_stock_report_2026-07-02.html"><span class="tree-icon">🌐</span><span class="tree-name">roce_ib_congestion_gpu_utilization_stock_report_2026-07-02.html</span><span class="tree-path">stock-reports/roce_ib_congestion_gpu_utilization_stock_report_2026-07-02.html</span><span class="tree-badge">报告页</span></a></div></details><a class="tree-file" href="index.html"><span class="tree-icon">🌐</span><span class="tree-name">index.html</span><span class="tree-path">index.html</span><span class="tree-badge">首页</span></a><a class="tree-file" href="index.md"><span class="tree-icon">📝</span><span class="tree-name">index.md</span><span class="tree-path">index.md</span><span class="tree-badge">MD</span></a><a class="tree-file" href="portal-preview-final.png"><span class="tree-icon">🖼️</span><span class="tree-name">portal-preview-final.png</span><span class="tree-path">portal-preview-final.png</span><span class="tree-badge">预览图</span></a><a class="tree-file" href="portal-preview.png"><span class="tree-icon">🖼️</span><span class="tree-name">portal-preview.png</span><span class="tree-path">portal-preview.png</span><span class="tree-badge">预览图</span></a><a class="tree-file" href="vercel.json"><span class="tree-icon">🔧</span><span class="tree-name">vercel.json</span><span class="tree-path">vercel.json</span><span class="tree-badge">Vercel 配置</span></a>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="method" class="section">
+      <h2>这些瓶颈是怎么研究出来的</h2>
+      <p class="note">方法核心：先排产业链瓶颈，再进入公司筛选。公司名称只是映射到瓶颈的研究线索，不是股票推荐。</p>
+      <div class="grid-3" style="margin-top:16px">
+        <div class="method-step"><b>1</b><h3>从系统变化出发</h3><p>AI 集群从单机算力竞赛变成机架级、园区级扩张，变化同时压到内存带宽、先进封装、光互连、电力接入、液冷和网络调度。</p></div>
+        <div class="method-step"><b>2</b><h3>画价值链地图</h3><p>把“AI 基建”拆成 memory/packaging、power/grid、optics/network、facility cooling、software/control，而不是用一个宽泛主题覆盖全部。</p></div>
+        <div class="method-step"><b>3</b><h3>递归拆 L5/L6/L7</h3><p>每个大环节继续问：需求翻倍时哪个过程先失效？是设备、材料、良率、测试、认证、现场人力，还是遥测数据？</p></div>
+        <div class="method-step"><b>4</b><h3>用 self-question loop 审核</h3><p>每个节点必须回答：还能继续拆吗？真实断点是什么？证据是什么？替代路线是什么？什么能证伪？</p></div>
+        <div class="method-step"><b>5</b><h3>多方向证据审计</h3><p>研究过程覆盖系统变化、技术拆解、材料设备、政策地理、软件数据、替代扩产、证据审计和 Serenity 审计。</p></div>
+        <div class="method-step"><b>6</b><h3>再映射股票</h3><p>只有当公司收入、订单、客户资格、毛利和扩产证据能对应到 L6/L7 瓶颈，才进入股票筛选页。</p></div>
+      </div>
+    </section>
+
+    <section id="ranking" class="section">
+      <h2>Top Bottleneck Layers</h2>
+      <div class="rank-layout">
+        <div>
+          <p>最终排序的判断标准不是市场热度，而是“需求翻倍时它是否先让 AI 基建不能出货、不能验收、不能稳定运行，且扩产或替代是否有明显时间/资格/性能代价”。</p>
+          <div id="rankBars" class="bar-list" style="margin-top:18px"></div>
+        </div>
+        <svg class="pipeline" viewBox="0 0 760 390" role="img" aria-label="AI 基建瓶颈递归链路图">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0%" stop-color="#167a68"/>
+              <stop offset="100%" stop-color="#2f6ed3"/>
+            </linearGradient>
+          </defs>
+          <rect x="22" y="30" width="150" height="58" rx="8" fill="#e6f3ef" stroke="#b9ddd4"/>
+          <text x="97" y="55" text-anchor="middle" font-size="14" font-weight="800" fill="#17332d">AI 集群扩张</text>
+          <text x="97" y="74" text-anchor="middle" font-size="12" fill="#60706a">rack / campus scale</text>
+
+          <rect x="255" y="24" width="165" height="70" rx="8" fill="#fff" stroke="#dce4df"/>
+          <text x="337" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#17201d">价值链拆分</text>
+          <text x="337" y="70" text-anchor="middle" font-size="12" fill="#60706a">封装 · 电力 · 光网络 · 冷却 · 软件</text>
+
+          <rect x="522" y="30" width="190" height="58" rx="8" fill="#eaf1fb" stroke="#c9d8f2"/>
+          <text x="617" y="55" text-anchor="middle" font-size="14" font-weight="800" fill="#172b55">L5/L6/L7 断点</text>
+          <text x="617" y="74" text-anchor="middle" font-size="12" fill="#60706a">OEE / yield / queue / MTTR</text>
+
+          <path class="flow-line" d="M172 59 C205 59 220 59 255 59" stroke="url(#g1)" stroke-width="3" fill="none"/>
+          <path class="flow-line" d="M420 59 C462 59 480 59 522 59" stroke="url(#g1)" stroke-width="3" fill="none"/>
+
+          <g font-size="12" fill="#17201d" font-weight="750">
+            <rect x="44" y="152" width="145" height="42" rx="8" fill="#fff" stroke="#dce4df"/><text x="116" y="178" text-anchor="middle">Substrate / SAP</text>
+            <rect x="215" y="152" width="145" height="42" rx="8" fill="#fff" stroke="#dce4df"/><text x="287" y="178" text-anchor="middle">HBM test</text>
+            <rect x="386" y="152" width="145" height="42" rx="8" fill="#fff" stroke="#dce4df"/><text x="458" y="178" text-anchor="middle">HBM stack yield</text>
+            <rect x="557" y="152" width="145" height="42" rx="8" fill="#fff" stroke="#dce4df"/><text x="629" y="178" text-anchor="middle">HV test bay</text>
+            <rect x="44" y="252" width="145" height="42" rx="8" fill="#fff" stroke="#dce4df"/><text x="116" y="278" text-anchor="middle">InP lasers</text>
+            <rect x="215" y="252" width="145" height="42" rx="8" fill="#fff" stroke="#dce4df"/><text x="287" y="278" text-anchor="middle">ELSFP / CPO</text>
+            <rect x="386" y="252" width="145" height="42" rx="8" fill="#fff" stroke="#dce4df"/><text x="458" y="278" text-anchor="middle">Liquid retrofit</text>
+            <rect x="557" y="252" width="145" height="42" rx="8" fill="#fff" stroke="#dce4df"/><text x="629" y="278" text-anchor="middle">RoCE / IB telemetry</text>
+          </g>
+
+          <path class="flow-line" d="M617 88 C617 124 116 120 116 152" stroke="#167a68" stroke-width="2.4" fill="none" opacity=".72"/>
+          <path class="flow-line" d="M617 88 C617 126 287 122 287 152" stroke="#167a68" stroke-width="2.4" fill="none" opacity=".72"/>
+          <path class="flow-line" d="M617 88 C617 126 458 122 458 152" stroke="#167a68" stroke-width="2.4" fill="none" opacity=".72"/>
+          <path class="flow-line" d="M617 88 C617 126 629 122 629 152" stroke="#167a68" stroke-width="2.4" fill="none" opacity=".72"/>
+          <path class="flow-line" d="M116 194 C116 222 116 226 116 252" stroke="#2f6ed3" stroke-width="2.4" fill="none" opacity=".58"/>
+          <path class="flow-line" d="M287 194 C287 222 287 226 287 252" stroke="#2f6ed3" stroke-width="2.4" fill="none" opacity=".58"/>
+          <path class="flow-line" d="M458 194 C458 222 458 226 458 252" stroke="#2f6ed3" stroke-width="2.4" fill="none" opacity=".58"/>
+          <path class="flow-line" d="M629 194 C629 222 629 226 629 252" stroke="#2f6ed3" stroke-width="2.4" fill="none" opacity=".58"/>
+        </svg>
+      </div>
+      <div id="bottleneckLinks" class="bottleneck-nav"></div>
+    </section>
+
+    <section id="bottlenecks" class="section unframed">
+      <h2>8 个瓶颈详解</h2>
+      <p class="muted">每个瓶颈都按同一套问题解释：卡住什么、为什么需求翻倍时先断、没有它会怎样、证据与缺口、对应股票页。</p>
+      <div id="bottleneckSections"></div>
+    </section>
+
+    <section id="evidence" class="section">
+      <h2>证据审计与仍未闭合的缺口</h2>
+      <p>公开证据已经足够支持“机制存在”：标准、公司披露、技术论文、政府报告、供应商产品资料都指向这些门槛真实存在。但多数节点还没有完全闭合到公司层面的 L7 operating proof。</p>
+      <div class="evidence-grid">
+        <div class="evidence-card"><b>最强公共证据</b><span>高层 AI 载板、SAP 需求、IBIDEN capex、CoWoS package size。</span></div>
+        <div class="evidence-card"><b>强机制证据</b><span>HBM test insertion、MR-MUF/TC-NCF、OIF ELSFP、OCP TCS/FWS。</span></div>
+        <div class="evidence-card"><b>部署证据</b><span>DOE LPT testing、Uptime/OCP 液冷 retrofit、云厂 RoCE 生产论文。</span></div>
+        <div class="evidence-card"><b>公司 diligence 缺口</b><span>OEE、yield、queue、lead time、MTTR、ATP reject、客户资格。</span></div>
+      </div>
+      <div id="gapGrid" class="gap-list" style="margin-top:16px"></div>
+    </section>
+
+    <section id="reports" class="section">
+      <h2>8 个股票筛选页入口</h2>
+      <p class="muted">这些页面是“瓶颈对应候选公司”研究池，不是买卖建议。阅读顺序建议按瓶颈排序，而不是按股价热度。</p>
+      <div class="table-wrap">
+        <table id="reportTable">
+          <thead><tr><th>瓶颈</th><th>优先候选摘要</th><th>打开报告</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="diligence" class="section">
+      <h2>下一步公司 Diligence 条件</h2>
+      <div class="grid-2">
+        <div class="mini-panel">
+          <h3>必须先证明公司真的贴近瓶颈</h3>
+          <ul>
+            <li>收入、订单或 backlog 必须映射到一个命名 L6/L7 节点。</li>
+            <li>不能只说“受益 AI 基建”，必须说清它卡的是 OEE、良率、测试排队、功率预算、现场验收还是 MTTR。</li>
+            <li>区分路线控制力和股票表达纯度：路线最强的公司未必是最干净的股票表达。</li>
+          </ul>
+        </div>
+        <div class="mini-panel">
+          <h3>升档需要的硬证据</h3>
+          <ul>
+            <li>利用率/OEE、良率/返测、lead time/allocation、客户资格/AVL。</li>
+            <li>项目级 MOP/ATP pass rate、test-bay queue、field failure/MTTR。</li>
+            <li>替代路线的性能、功耗、密度、可靠性、质保或客户接受成本。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer">
+      Workspace: research/ai-infra-2026-07-01 · Portal generated 2026-07-02 · Research support only, no buy/sell/hold recommendation.
+    </p>
+  </main>
+
+  <script>
+    const bottlenecks = [
+      {
+        id: "substrate",
+        rank: 1,
+        score: 91,
+        title: "High-layer AI package substrate / SAP / large-area FCBGA",
+        short: "高层 AI 封装载板",
+        status: "locked true bottleneck",
+        node: "l5-high-layer-ai-package-substrate",
+        report: "stock-reports/ai-fcbga-sap-substrate-report.html",
+        candidates: "IBIDEN、AT&S、Ajinomoto、MKS/Atotech、KLA、ONTO、CAMT、AMKR",
+        what: "AI GPU/ASIC 不是裸 die 直接上机架。它必须装在大面积、多层、细线路、低翘曲的 FC-BGA/ABF 载板上。SAP/mSAP 细线路、ABF 材料、平整度和客户认证共同决定“先进芯片能不能封出来”。",
+        why: "当封装面积、I/O 数、HBM 数和功耗一起上升，载板难度不是线性增加。层数越多、面积越大，良率和翘曲窗口越窄；新增高端产线从投资到合格量产通常要数年。",
+        impact: "没有合格载板，就会出现“GPU die/HBM 有了，但高端封装成品出不来”。结果是 CoWoS 或类似封装产能被卡在基板，客户订单无法按时转成可交付加速卡。",
+        evidence: "IBIDEN 披露 AI package substrates 更大、更高层，SAP demand 预计超过行业 capacity，并规划 2026-2028 年高性能 IC package substrate 投资；TSMC CoWoS 路线说明 package size 与 interposer/RDL/substrate 复杂度继续上升。",
+        gaps: "SAP tool utilization by layer/area、large FCBGA coplanarity reject rate、客户 allocation/LTA/prepayment、AI substrate revenue/margin split。",
+        alternative: "CoWoS-L/R、玻璃基板/TGV、panel-level route、更小 package 或降低 HBM 数量，但代价通常是生态成熟度、性能密度、认证周期和时间。",
+        falsify: "高端载板 lead time 正常化，SAP/ABF 产能明显充裕，良率/平整度不再影响客户 ramp，或替代路线无惩罚地量产。",
+        terms: [["FCBGA", "Flip Chip Ball Grid Array，高性能芯片封装常用的大型有机载板形态。"], ["SAP", "Semi-Additive Process，用于做更细线路的半加成制程。"], ["ABF", "Ajinomoto Build-up Film，高性能封装载板常用绝缘膜材料。"]],
+        stock: [
+          ["A", "4062.T", "IBIDEN", "路线最强的高端 AI substrate 产能控制点之一。"],
+          ["B", "ATS.VI", "AT&S", "AI/HPC 高端 IC substrate 扩产，客户承诺明确。"],
+          ["B", "MKSI / KLAC", "MKS / KLA", "SAP 化学品、AOI/量测等良率门。"],
+          ["B", "ONTO / CAMT", "Onto / Camtek", "先进封装/基板检测量测代理。"]
+        ]
+      },
+      {
+        id: "hbm-test",
+        rank: 2,
+        score: 89,
+        title: "HBM KGD/KGS/KGSD test throughput and ATE/probe/handler OEE",
+        short: "HBM 测试吞吐",
+        status: "locked true bottleneck with L7 frontier",
+        node: "l5-hbm-kgd-kgs-test-throughput",
+        report: "stock-reports/hbm-test-report.html",
+        candidates: "MU、CAMT、TER、FORM、ONTO、COHU、NVDA、Advantest",
+        what: "HBM 堆栈必须证明自己是 known-good supply。测试覆盖 DRAM wafer、logic base die、post-stacking wafer、burn-in，以及 post-dicing/singulated stack test。卡点在 ATE pin/power、probe card、handler、热控制和 OEE。",
+        why: "HBM4/更高堆叠带来更多 test insertion、更高电流、更细 pitch 和更长测试 recipe。需求翻倍时，测试不是简单加班；它受设备数量、并行度、热稳定、探针损耗和客户 recipe 限制。",
+        impact: "测试不过或排队，良品不能变成可出货 KGS；坏品逃逸还可能毁掉后续昂贵封装。最终表现为 HBM 产能账面增长，但可交付 known-good stack 增长跟不上。",
+        evidence: "Teradyne Magnum 7H 披露 base-die wafer、pre-singulated KGSD 和 post-singulated test；Advantest 指出 HBM post-stacking 额外 insertions 和测试时间；FormFactor/SWTest 证据指向 WLBI、微凸点 probing、die-carrier test cell。",
+        gaps: "HBM KGS/KGSD cycle time by insertion、ATE site parallelism OEE、WLBI dwell、post-singulated handler utilization、escape/retest rate。",
+        alternative: "shift-left early test、增加并行测试 cell、更多 prober/handler/ATE，但代价是 capex、洁净室面积、recipe 复杂度和客户再认证。",
+        falsify: "HBM 供应商披露 ATE/prober/handler utilization 正常，KGS/KGSD 没有排队、返测或成本压力。",
+        terms: [["KGD/KGS/KGSD", "Known Good Die/Stack/Singulated Die，表示已通过测试、可进入下一步封装或交付的良品单元。"], ["ATE", "Automatic Test Equipment，自动测试设备。"], ["OEE", "Overall Equipment Effectiveness，综合设备效率。"]],
+        stock: [
+          ["A", "MU", "Micron", "美股中最直接的 HBM 供给与测试释放表达。"],
+          ["B", "CAMT", "Camtek", "HBM/OSAT inspection 订单证据较硬。"],
+          ["B", "TER", "Teradyne", "HBM ATE 产品映射强。"],
+          ["B", "FORM / ONTO / COHU", "FormFactor / Onto / Cohu", "probe、inspection、handler/OEE 相关。"]
+        ]
+      },
+      {
+        id: "hbm-stack",
+        rank: 3,
+        score: 86,
+        title: "HBM stack bonding / underfill / thermal-warpage / hybrid-bonding route",
+        short: "HBM 堆叠良率",
+        status: "true bottleneck, metrics provisional",
+        node: "l5-hbm-stack-bonding-underfill-thermal-warpage",
+        report: "stock-reports/hbm-route-scarcity-report.html",
+        candidates: "MU、CAMT、TER、FORM、TSM、KLIC、AMAT、BESI",
+        what: "HBM 不只是把 DRAM die 一层层堆起来。高层堆叠需要 bonding、underfill、热阻、翘曲、空洞和可靠性窗口同时合格，路线包括 MR-MUF、TC-NCF 和未来 hybrid bonding。",
+        why: "层数越高，热越难走、应力越难控、翘曲越容易超窗。12H/16H 时代，材料和工艺窗口会把 wafer 产能转化为 scrap、rework 或客户认证延迟。",
+        impact: "如果 bonding/underfill/warpage 不稳定，HBM 供应商可能有 DRAM wafer，但不能稳定交付高层 HBM。AI GPU 平台会被迫降规格、延后认证或争抢少数合格供应。",
+        evidence: "SK hynix MR-MUF、Samsung TC-NCF、ECTC 论文和 hybrid bonding 综述都把热、warpage、void、thermal resistance 指向高层 HBM 的关键门槛。",
+        gaps: "MR-MUF vs TC-NCF 12H/16H yield、underfill void defect pareto、hybrid bonding defect density/yield、thermal-resistance genealogy。",
+        alternative: "停留在较低堆叠、使用成熟 HBM3E、或更晚切 hybrid bonding；代价是带宽/容量密度、平台节奏和客户资格。",
+        falsify: "16H HBM4/4E 在多供应商稳定量产，公开 yield/scrap/thermal 证明显示 warpage 与 underfill 不再影响 ramp。",
+        terms: [["MR-MUF", "Molded Reflow Molded Underfill，SK hynix 主推的 HBM underfill/散热路线。"], ["TC-NCF", "Thermo-Compression Non-Conductive Film，Samsung 等路线相关的热压+非导电膜工艺。"], ["Hybrid bonding", "混合键合，用铜-介质直接键合提升互连密度，工艺窗口和洁净度要求很高。"]],
+        stock: [
+          ["B", "MU", "Micron", "HBM4 packaging/sample/ramp 最直观的美股表达。"],
+          ["B", "CAMT / FORM / TER", "Camtek / FormFactor / Teradyne", "inspection、probe、test 与良率门相关。"],
+          ["C", "KLIC", "Kulicke & Soffa", "TCB / hybrid bonding 期权，但量产订单待证。"],
+          ["C", "AMAT / BESI.AS", "Applied / BESI", "hybrid bonding 代理，更偏 HBM4E/HBM5 watch。"]
+        ]
+      },
+      {
+        id: "hv-test",
+        rank: 4,
+        score: 88,
+        title: "HV transformer/switchgear test field and FAT/test-bay calendar",
+        short: "高压测试场/FAT 日历",
+        status: "locked mechanism, partial duration proof",
+        node: "l5-hv-test-field-capacity",
+        report: "stock-reports/hv-transformer-switchgear-test-field-fat-report.html",
+        candidates: "GEV、POWL、ETN、ABB、Schneider、Siemens Energy、Hitachi Energy、ESE",
+        what: "AI 数据中心要接入更多电力，变压器和开关设备不是做完就能发货。LPT/GSU/HV-MV 设备必须通过高压、冲击、局放、热运行、客户见证 FAT 等测试。",
+        why: "高压 test field 是专用资产，测试时间长、工程师少、客户见证日历难协调。需求翻倍时，生产线可能先做出半成品，但出厂测试和 FAT calendar 成为发货闸门。",
+        impact: "没有测试场 slot，backlog 不能变成 shipment；数据中心电力接入时间被拉长，已采购设备也可能卡在工厂或客户验收前。",
+        evidence: "DOE 明确把 LPT testing capacity 作为瓶颈，并给出 LPT 测试可持续约一周、其他 transformer 约 24 小时、厂商通常只有一两个 test beds 的证据；电网报告显示长 lead time 和供给压力。",
+        gaps: "OEM test-bay utilization、queue days、FAT witness calendar、failed impulse/heat-run/PD retest probability、test engineer availability。",
+        alternative: "预留测试槽、建设新 test bays、remote witness、标准化协议，但仍要高压设备、工程师和 utility/customer acceptance。",
+        falsify: "OEM queue data 显示测试从不在 critical path，新 test bay 上线也不能提高 shipment，或 lead time 主要由其他工序决定。",
+        terms: [["FAT", "Factory Acceptance Test，客户或第三方在工厂见证设备出厂前验收。"], ["LPT", "Large Power Transformer，大型电力变压器。"], ["PD", "Partial Discharge，局部放电测试，高压绝缘可靠性关键指标。"]],
+        stock: [
+          ["A", "GEV", "GE Vernova", "最干净的美股 Grid/transformer/switchgear 暴露之一。"],
+          ["A", "POWL", "Powell", "中压开关设备、e-house 和数据中心订单直接。"],
+          ["A", "ETN", "Eaton", "电气平台强，但具体 FAT/test-bay 纯度需拆。"],
+          ["B", "ABB / SU.PA / ENR.DE", "ABB / Schneider / Siemens Energy", "路线强，股票表达或证据纯度更分散。"]
+        ]
+      },
+      {
+        id: "inp-laser",
+        rank: 5,
+        score: 86,
+        title: "InP 200G EML / CW-UHP laser capacity for 1.6T and CPO",
+        short: "InP EML/CW 激光",
+        status: "true bottleneck, provisional metrics",
+        node: "l5-inp-eml-cw-laser-supply",
+        report: "stock-reports/inp-200g-eml-cw-uhp-laser-report.html",
+        candidates: "LITE、COHR、AAOI、MTSI、AVGO、FN、NVDA",
+        what: "1.6T 可插拔模块需要 200G/lane EML；CPO/硅光路线需要高功率 CW/UHP 激光。真正卡的是 InP epi/DFB/EAM 良率、burn-in、可靠性筛选和客户 allocation。",
+        why: "高速激光器不是普通装配件。200G EML 和 400mW 级 CW laser 要在温度、噪声、寿命和功耗上同时合格，扩产还要经历 wafer、封装、烧机和客户认证。",
+        impact: "没有足够合格激光，1.6T 光模块和 CPO 外置光源都不能按量交付。网络带宽上不去，GPU 集群 scale-out 成本、功耗和部署节奏都会受影响。",
+        evidence: "Lumentum/Coherent OFC 2026 材料显示 EML shipments、InP optical lane demand、6-inch InP ramp、200G/400G EML 和 high-power CW/ELS 生产；产品页显示 200G PAM4 EML 用于 1.6T pluggables。",
+        gaps: "200G EML qualified lead time/allocation、burn-in yield、field failure、InP epi defect/yield、CW/UHP allocation。",
+        alternative: "SiPh + external CW laser、更多 pluggables、降低 lane rate 或使用其他供应商；代价是功耗、成本、密度、服务复杂度和资格周期。",
+        falsify: "多家激光供应商 lead time 正常，1.6T 出货不再提及 laser allocation，burn-in/可靠性筛选能力充裕。",
+        terms: [["InP", "Indium Phosphide，磷化铟，高速光通信激光器常用化合物半导体材料。"], ["EML", "Electro-Absorption Modulated Laser，电吸收调制激光器，适合高速光链路。"], ["CW/UHP", "Continuous Wave / Ultra-High Power，连续波/超高功率激光，CPO 外置光源关键输入。"]],
+        stock: [
+          ["A", "LITE", "Lumentum", "最干净的美国上市激光产能表达。"],
+          ["A", "COHR", "Coherent", "InP/EML/CW 激光与 CPO 光源直接。"],
+          ["B", "AAOI", "Applied Optoelectronics", "1.6T 模块订单强，但执行/盈利需证。"],
+          ["B", "MTSI / AVGO / FN", "MACOM / Broadcom / Fabrinet", "PMD、路线设定或代工代理。"]
+        ]
+      },
+      {
+        id: "cpo-elsfp",
+        rank: 6,
+        score: 82,
+        title: "CPO external laser / ELSFP power budget, blindmate and serviceability",
+        short: "CPO 外置激光/ELSFP",
+        status: "provisional true bottleneck",
+        node: "l5-cpo-external-laser-elsfp",
+        report: "stock-reports/cpo_elsfp_power_budget_report_zh.html",
+        candidates: "LITE、COHR、AVGO、NVDA、GLW、FN、AAOI、TEL",
+        what: "CPO 把光引擎靠近交换 ASIC，但激光如果内置，坏了可能变成整机级维护。ELSFP/外置激光把光源做成 field-replaceable module，卡点是光功率预算、blindmate 插损、CMIS 管理和现场维护。",
+        why: "外置光源需要把足够干净、足够强的光送进 CPO 模块。分光、连接器、弯曲、盲插、温控都会吃掉 margin；客户还要相信坏了能快速换、不会造成大规模停机。",
+        impact: "如果 ELSFP power budget 或 serviceability 不过关，CPO 可能停留在 demo 或少数部署，不能替代传统 pluggables 成为大规模 AI fabric 路线。",
+        evidence: "OIF ELSFP 02.0 定义 field-replaceable external CW laser、blindmate、CMIS 和 power classes；OIF CPO 3.2T IA 给出 external light source、PM fiber、split/modulation loss 示例。",
+        gaps: "ELSFP platform optical margin、blindmate insertion-loss drift、field replacement MTTR、CMIS alarm/RMA interoperability、CPO attach rate。",
+        alternative: "继续用 pluggable optics，或 internal-laser CPO；代价是功耗/密度，或维护风险。",
+        falsify: "ELS/RLM 大规模部署后 field replacement 低成本、低故障、低 MTTR，多供应商互操作稳定，power margin 足够。",
+        terms: [["CPO", "Co-Packaged Optics，把光引擎与交换芯片更近地封装以降低功耗和提高密度。"], ["ELSFP", "External Laser Small Form Factor Pluggable，外置可插拔激光源模块。"], ["Blindmate", "盲插连接，不需要人工精确对准即可连接，插损和可靠性是关键。"]],
+        stock: [
+          ["A", "LITE", "Lumentum", "高功率 CPO laser / ELSFP 产能暴露最纯。"],
+          ["A", "COHR", "Coherent", "InP CW laser 产能和 400mW sampling。"],
+          ["B", "AVGO / NVDA", "Broadcom / NVIDIA", "路线权强，但股票暴露稀释。"],
+          ["B", "GLW / FN / AAOI / TEL", "Corning / Fabrinet / AOI / TE", "PM fiber、FAU、制造、ELSFP connector/cage 相关。"]
+        ]
+      },
+      {
+        id: "liquid",
+        rank: 7,
+        score: 84,
+        title: "Liquid cooling TCS/FWS interface and retrofit commissioning/MOP",
+        short: "液冷接口与现场调试",
+        status: "high confidence deployment bottleneck",
+        node: "l5-retrofit-commissioning-labor-mop + l5-facility-water-loop-tcs-fws-interface",
+        report: "stock-reports/liquid-cooling-tcs-fws-retrofit-report.html",
+        candidates: "MOD、VRT、NVT、EME、FIX、ETN、Schneider、DOV",
+        what: "高密度 AI 机柜必须液冷，但瓶颈不只是 CDU SKU。TCS 与 FWS 要在流量、压差、水质、过滤、dewpoint、冲洗、填充、排气、泄漏测试、BMS/BCM 和 ATP 签收上全部闭合。",
+        why: "新建液冷机房可以前置设计，retrofit 旧机房却受现场窗口、管路、过滤、水质、MOP 审批和 commissioning crew 限制。需求翻倍时，现场验收速度可能慢于设备交付。",
+        impact: "机柜、GPU 和 CDU 到场也不能立刻上电；水路不干净会堵冷板，压力/露点不稳会触发风险，现场 MOP 不通过会导致 live-site 改造延迟。",
+        evidence: "OCP TCS precommissioning 和 Modular TCS 标准强调 hydrotest、cleaning、flushing、过滤清洁度；ASHRAE/Uptime/Vertiv 资料支持 retrofit、MOP/ATP、FWS/TCS demarcation 是部署门槛。",
+        gaps: "TCS flush first-pass rate、FWS headroom by site、particle/filter trend、CxP/IST crew backlog、MOP approval cycle、ATP reject/rework。",
+        alternative: "prefabricated skids、one-vendor rack solution、新建 liquid-ready sites、降低 rack density、rear-door heat exchanger；代价是密度、效率、capex 或水质风险。",
+        falsify: "液冷 rack commissioning 标准化到小时级，flush/ATP 首次通过率高，旧站点 FWS/TCS headroom 充足且不影响 schedule。",
+        terms: [["TCS/FWS", "Technology Cooling System / Facility Water System，IT 侧冷却回路与设施侧水系统。"], ["MOP", "Method of Procedure，现场改造/切换的操作步骤和审批文件。"], ["ATP", "Acceptance Test Procedure，验收测试流程。"]],
+        stock: [
+          ["A", "MOD", "Modine", "大额长期产能协议，冷却产品/产能路径清晰。"],
+          ["A", "VRT", "Vertiv", "CDU、热链、服务和冲洗清洁能力覆盖关键链条。"],
+          ["B", "NVT", "nVent", "CDU/TCS manifolds/GB200 reference architecture 相关。"],
+          ["B", "EME / FIX / ETN", "EMCOR / Comfort Systems / Eaton", "施工 MOP、现场执行、冷板/过滤间接暴露。"]
+        ]
+      },
+      {
+        id: "network",
+        rank: 8,
+        score: 66,
+        title: "RoCE/IB congestion, collective telemetry and effective GPU utilization",
+        short: "RoCE/IB 拥塞与遥测",
+        status: "near bottleneck, effective-capacity gate",
+        node: "l5-roce-ib-congestion-collective-telemetry",
+        report: "stock-reports/roce_ib_congestion_gpu_utilization_stock_report_2026-07-02.html",
+        candidates: "CLS、CRDO、AAOI、VIAV、COHR、ANET、KEYS、MRVL、NVDA、AVGO",
+        what: "训练集群不是插上 800G/1.6T 网络就满速。collective 通信、PFC/DCQCN/ECN、自适应路由、遥测归因、link flap 和尾延迟会决定 GPU 是在算，还是在等网络。",
+        why: "GPU 数量越多，同步训练中的 all-reduce/all-to-all 流量越集中。一个拥塞点或配置错误可能让整批 GPU 等待，物理带宽还在，但有效算力下降。",
+        impact: "如果没有拥塞控制和 telemetry，企业可能买了 GPU、交换机和光模块，却拿不到预期训练吞吐。它不是最上游物理出货瓶颈，但会变成 effective capacity gate。",
+        evidence: "Meta 400G RoCE 生产论文、Alibaba HPN 15K GPU pod、MRC/SRv6、RECC、PC4 等资料都证明 tail latency、congestion control、telemetry 和 collective-aware tuning 会影响 GPU 利用率。",
+        gaps: "network telemetry MTTR/job failure、PFC watchdog root cause、non-hyperscaler utilization lift、UEC/UET production data、cross-vendor telemetry paid attach。",
+        alternative: "IB/Spectrum-X vendor-specific fabric、overprovisioning、MRC/UEC/UET、SHARP/NCCL offload；代价是成本、锁定、互操作或工程调优。",
+        falsify: "客户能在 commodity Ethernet/IB 上稳定维持高利用率，无需专门 telemetry/tuning，故障 MTTR 与尾延迟不影响 job completion。",
+        terms: [["RoCE/IB", "RDMA over Converged Ethernet / InfiniBand，两类 AI 集群常用高性能网络。"], ["Collective", "分布式训练中的集合通信，如 all-reduce、all-to-all。"], ["PFC", "Priority Flow Control，无损以太网常用机制，但配置不当会造成 pause storm 或拥塞扩散。"]],
+        stock: [
+          ["A", "CLS", "Celestica", "AI Ethernet switch 交付产能表达较干净。"],
+          ["B", "CRDO", "Credo", "AEC/连接高纯度暴露，客户集中和估值需校准。"],
+          ["B", "VIAV / KEYS", "VIAVI / Keysight", "RoCE/UET/CCL 测试验证映射直接。"],
+          ["B", "ANET / NVDA / AVGO", "Arista / NVIDIA / Broadcom", "路线控制或平台强，但暴露更宽。"]
+        ]
+      }
+    ];
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+    const termHtml = (pairs) => pairs.map(([name, tip]) => `<span class="term" tabindex="0" data-tip="${esc(tip)}">${esc(name)}</span>`).join(" · ");
+    const tier = (v) => `<span class="tier ${String(v).toLowerCase()}">${esc(v)}</span>`;
+
+    document.getElementById("rankBars").innerHTML = bottlenecks.map(b => `
+      <div class="bar-row">
+        <span class="rank-no">${b.rank}</span>
+        <span class="bar-label">${esc(b.short)}</span>
+        <span class="bar-track"><span class="bar-fill" style="--w:${b.score}%"></span></span>
+        <span class="bar-score">${b.score}</span>
+      </div>
+    `).join("");
+
+    document.getElementById("bottleneckLinks").innerHTML = bottlenecks.map(b => `
+      <a href="#${b.id}">
+        <span class="num">${b.rank}</span>
+        <span><strong>${esc(b.short)}</strong><span>${esc(b.status)}</span></span>
+      </a>
+    `).join("");
+
+    document.getElementById("bottleneckSections").innerHTML = bottlenecks.map(b => `
+      <article id="${b.id}" class="bottleneck">
+        <div class="b-head">
+          <div class="b-title">
+            <span class="badge-num">${b.rank}</span>
+            <div>
+              <h2>${esc(b.title)}</h2>
+              <div class="chip-row">
+                <span class="chip true">${esc(b.status)}</span>
+                <span class="chip">${esc(b.node)}</span>
+                <span class="chip ${b.rank === 8 ? "near" : "true"}">score ${b.score}</span>
+              </div>
+            </div>
+          </div>
+          <div class="b-score"><b>${b.score}</b><span>瓶颈分</span></div>
+        </div>
+        <div class="b-body">
+          <div class="explain-grid">
+            <div class="explain"><h3>卡住什么</h3><p>${b.what}</p><p>${termHtml(b.terms)}</p></div>
+            <div class="explain"><h3>为什么需求翻倍时先断</h3><p>${b.why}</p></div>
+            <div class="explain"><h3>没有它会怎样</h3><p>${b.impact}</p></div>
+            <div class="explain"><h3>替代路线与证伪</h3><p><b>替代：</b>${b.alternative}</p><p><b>证伪：</b>${b.falsify}</p></div>
+          </div>
+          <div class="grid-2">
+            <div class="mini-panel">
+              <h3>关键证据</h3>
+              <p>${b.evidence}</p>
+            </div>
+            <div class="mini-panel">
+              <h3>证据缺口</h3>
+              <p>${b.gaps}</p>
+            </div>
+          </div>
+          <div class="stock-panel">
+            <div>
+              <h3>股票候选怎么读</h3>
+              <p class="muted">这些是与瓶颈相关的研究池，重点看“公司是否捕获这个窄瓶颈的经济性”，不是直接推荐。</p>
+              <a class="button primary" href="${b.report}">打开对应股票页</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tier</th><th>Ticker</th><th>公司</th><th>为什么相关</th></tr></thead>
+                <tbody>${b.stock.map(r => `<tr><td>${tier(r[0])}</td><td><span class="ticker">${esc(r[1])}</span></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    document.getElementById("gapGrid").innerHTML = bottlenecks.map(b => `
+      <div class="gap-item">
+        <h4>${b.rank}. ${esc(b.short)}</h4>
+        <p class="muted">${esc(b.gaps)}</p>
+      </div>
+    `).join("");
+
+    document.querySelector("#reportTable tbody").innerHTML = bottlenecks.map(b => `
+      <tr>
+        <td><b>${b.rank}. ${esc(b.short)}</b><br><span class="muted">${esc(b.title)}</span></td>
+        <td>${esc(b.candidates)}</td>
+        <td><a class="button secondary" href="${b.report}">打开 HTML</a></td>
+      </tr>
+    `).join("");
+  </script>
+</body>
+</html>

@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HBM KGD/KGS/KGSD 测试吞吐瓶颈与股票候选报告</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: oklch(96% 0.012 92);
+      --paper: oklch(99% 0.006 92);
+      --panel: oklch(94% 0.018 92);
+      --ink: oklch(19% 0.025 242);
+      --muted: oklch(45% 0.03 236);
+      --faint: oklch(71% 0.024 232);
+      --line: oklch(84% 0.024 92);
+      --line-strong: oklch(62% 0.04 92);
+      --teal: oklch(55% 0.12 181);
+      --teal-deep: oklch(36% 0.09 181);
+      --gold: oklch(70% 0.14 84);
+      --gold-soft: oklch(91% 0.07 84);
+      --red: oklch(58% 0.17 24);
+      --red-soft: oklch(91% 0.05 24);
+      --violet: oklch(49% 0.12 292);
+      --violet-soft: oklch(90% 0.04 292);
+      --green: oklch(54% 0.12 142);
+      --green-soft: oklch(91% 0.05 142);
+      --blue: oklch(50% 0.11 236);
+      --blue-soft: oklch(91% 0.04 236);
+      --shadow: 0 18px 50px oklch(32% 0.04 240 / 0.12);
+      --radius: 8px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --nav: 284px;
+      --max: 1280px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 24px;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, oklch(93% 0.018 92) 0 1px, transparent 1px 100%) 0 0 / 44px 44px,
+        linear-gradient(0deg, oklch(93% 0.018 92) 0 1px, transparent 1px 100%) 0 0 / 44px 44px,
+        var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 16px;
+      line-height: 1.58;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: var(--teal-deep);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--violet);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: var(--nav) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      overflow: auto;
+      padding: var(--space-5);
+      background: oklch(98% 0.01 92 / 0.96);
+      border-right: 1px solid var(--line);
+    }
+
+    .brand {
+      display: grid;
+      gap: var(--space-2);
+      padding-bottom: var(--space-5);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 2px solid var(--ink);
+      background: var(--gold-soft);
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 0.95rem;
+      border-radius: 6px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .brand strong {
+      font-size: 0.98rem;
+      line-height: 1.25;
+    }
+
+    .brand span,
+    .meta-line {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    nav {
+      display: grid;
+      gap: 3px;
+      padding-top: var(--space-5);
+    }
+
+    nav a {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: center;
+      min-height: 38px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    nav a:hover {
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    nav .index {
+      color: var(--teal-deep);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    .sidebar-note {
+      margin-top: var(--space-5);
+      padding: var(--space-4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    main {
+      min-width: 0;
+      padding: var(--space-6);
+    }
+
+    .page {
+      max-width: var(--max);
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+      gap: var(--space-6);
+      align-items: stretch;
+      padding: var(--space-6);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+      margin-bottom: var(--space-4);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      margin: 0;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      max-width: 13ch;
+      font-size: 3.6rem;
+      font-weight: 900;
+      text-wrap: balance;
+    }
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 880;
+      margin-bottom: var(--space-4);
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      font-weight: 850;
+      margin-bottom: var(--space-3);
+    }
+
+    h4 {
+      font-size: 1rem;
+      font-weight: 840;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .lead {
+      margin-top: var(--space-5);
+      max-width: 74ch;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .callout-strip {
+      display: grid;
+      gap: var(--space-3);
+      align-content: start;
+      padding-left: var(--space-5);
+      border-left: 4px solid var(--teal);
+    }
+
+    .callout-strip p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .verdict {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .verdict-box {
+      padding: var(--space-4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: oklch(97% 0.016 92);
+    }
+
+    .verdict-box strong {
+      display: block;
+      margin-bottom: var(--space-2);
+      font-size: 1.02rem;
+    }
+
+    .verdict-box span {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+    }
+
+    .kpi {
+      min-height: 116px;
+      padding: var(--space-4);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      display: grid;
+      align-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .kpi b {
+      font-size: 1.65rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi span {
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    section {
+      margin-top: var(--space-7);
+      padding: var(--space-6);
+      background: oklch(98% 0.008 92 / 0.96);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-4);
+      align-items: end;
+      margin-bottom: var(--space-5);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head p {
+      max-width: 76ch;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      min-height: 28px;
+      padding: 4px 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--paper);
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tag.a { background: var(--green-soft); border-color: oklch(73% 0.07 142); }
+    .tag.b { background: var(--blue-soft); border-color: oklch(73% 0.06 236); }
+    .tag.c { background: var(--gold-soft); border-color: oklch(78% 0.08 84); }
+    .tag.d { background: var(--red-soft); border-color: oklch(76% 0.08 24); }
+    .tag.ghost { background: transparent; color: var(--muted); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.72fr);
+      gap: var(--space-5);
+      align-items: start;
+    }
+
+    .grid-2,
+    .grid-3 {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .note,
+    .mini-panel,
+    .company-card,
+    .evidence-row,
+    .flow-step {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+
+    .note {
+      padding: var(--space-4);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .mini-panel {
+      padding: var(--space-4);
+    }
+
+    .mini-panel p,
+    .company-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .metric-list {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .metric {
+      display: grid;
+      grid-template-columns: minmax(150px, 0.36fr) minmax(0, 1fr) 46px;
+      gap: var(--space-3);
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .meter {
+      height: 10px;
+      border-radius: 999px;
+      background: oklch(90% 0.018 92);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .meter span {
+      display: block;
+      width: calc(var(--value) * 1%);
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+    }
+
+    .metric strong {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-3);
+      align-items: stretch;
+    }
+
+    .flow-step {
+      position: relative;
+      padding: var(--space-4);
+      min-height: 166px;
+      display: grid;
+      align-content: start;
+      gap: var(--space-3);
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      transform: translateY(-50%) rotate(45deg);
+      border-top: 2px solid var(--line-strong);
+      border-right: 2px solid var(--line-strong);
+      background: var(--paper);
+      z-index: 1;
+    }
+
+    .flow-step .num {
+      color: var(--teal-deep);
+      font-weight: 900;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flow-step p {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .scarce {
+      border-color: oklch(71% 0.09 24);
+      background: oklch(97% 0.03 42);
+    }
+
+    .scatter-wrap {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .scatter {
+      position: relative;
+      height: 420px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(90deg, transparent calc(25% - 1px), var(--line) calc(25% - 1px) calc(25% + 1px), transparent calc(25% + 1px)),
+        linear-gradient(90deg, transparent calc(50% - 1px), var(--line) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(90deg, transparent calc(75% - 1px), var(--line) calc(75% - 1px) calc(75% + 1px), transparent calc(75% + 1px)),
+        linear-gradient(0deg, transparent calc(25% - 1px), var(--line) calc(25% - 1px) calc(25% + 1px), transparent calc(25% + 1px)),
+        linear-gradient(0deg, transparent calc(50% - 1px), var(--line) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(0deg, transparent calc(75% - 1px), var(--line) calc(75% - 1px) calc(75% + 1px), transparent calc(75% + 1px)),
+        var(--paper);
+      overflow: hidden;
+    }
+
+    .scatter::before,
+    .scatter::after {
+      position: absolute;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--paper);
+      padding: 2px 6px;
+    }
+
+    .scatter::before {
+      content: "路线稀缺性";
+      left: 12px;
+      top: 10px;
+    }
+
+    .scatter::after {
+      content: "股票可表达性";
+      right: 12px;
+      bottom: 10px;
+    }
+
+    .point {
+      position: absolute;
+      left: calc(var(--x) * 1%);
+      bottom: calc(var(--y) * 1%);
+      transform: translate(-50%, 50%);
+      display: grid;
+      place-items: center;
+      min-width: 44px;
+      height: 30px;
+      padding: 0 8px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--gold-soft);
+      box-shadow: 2px 2px 0 var(--ink);
+      font-size: 0.76rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .point.us { background: var(--green-soft); }
+    .point.proxy { background: var(--blue-soft); }
+    .point.global { background: var(--violet-soft); }
+    .point.watch { background: var(--red-soft); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      background: var(--green-soft);
+    }
+
+    .swatch.proxy { background: var(--blue-soft); }
+    .swatch.global { background: var(--violet-soft); }
+    .swatch.watch { background: var(--red-soft); }
+
+    .chart-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .chart-table th,
+    .chart-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .chart-table th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .chart-table td.num,
+    .chart-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticker {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 2px 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: oklch(96% 0.012 236);
+      font-weight: 850;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .bar-cell {
+      min-width: 124px;
+    }
+
+    .scorebar {
+      display: grid;
+      grid-template-columns: 1fr 34px;
+      gap: var(--space-2);
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scorebar .track {
+      height: 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: oklch(91% 0.014 92);
+      overflow: hidden;
+    }
+
+    .scorebar .fill {
+      display: block;
+      height: 100%;
+      width: calc(var(--value) * 1%);
+      background: var(--teal);
+    }
+
+    .scorebar.stock .fill {
+      background: var(--violet);
+    }
+
+    .company-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .company-card {
+      padding: var(--space-5);
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .company-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-3);
+      align-items: start;
+    }
+
+    .company-head small {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .score-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .score-box {
+      padding: var(--space-3);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: oklch(97% 0.01 92);
+    }
+
+    .score-box b {
+      display: block;
+      font-size: 1.45rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-box span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .evidence-grid {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .evidence-row {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr) 108px;
+      gap: var(--space-4);
+      align-items: start;
+      padding: var(--space-4);
+    }
+
+    .evidence-row strong {
+      font-size: 0.95rem;
+    }
+
+    .evidence-row p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .source-link {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 30px;
+      padding: 4px 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 850;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    .source-link:hover {
+      color: var(--ink);
+      background: var(--gold-soft);
+    }
+
+    .timeline {
+      display: grid;
+      gap: var(--space-3);
+      border-left: 2px solid var(--line-strong);
+      padding-left: var(--space-4);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: var(--space-4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 20px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--teal);
+      border: 2px solid var(--paper);
+      box-shadow: 0 0 0 1px var(--line-strong);
+    }
+
+    .timeline-item time {
+      color: var(--teal-deep);
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+
+    .timeline-item p {
+      margin-top: var(--space-2);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .risk-list,
+    .check-list {
+      display: grid;
+      gap: var(--space-3);
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .risk-list li,
+    .check-list li {
+      position: relative;
+      padding-left: 24px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .risk-list li::before,
+    .check-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.68em;
+      width: 10px;
+      height: 2px;
+      background: var(--red);
+    }
+
+    .check-list li::before {
+      background: var(--teal);
+    }
+
+    .source-list {
+      columns: 2 360px;
+      column-gap: var(--space-6);
+      padding-left: 1.2em;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .source-list li {
+      break-inside: avoid;
+      margin-bottom: var(--space-3);
+    }
+
+    .footer {
+      margin-top: var(--space-7);
+      padding: var(--space-5) 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .mobile-title {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        overflow-x: hidden;
+      }
+
+      .brand {
+        display: none;
+      }
+
+      nav {
+        display: flex;
+        gap: var(--space-2);
+        overflow-x: auto;
+        max-width: 100%;
+        min-width: 0;
+        padding-top: 0;
+        scrollbar-width: thin;
+      }
+
+      nav a {
+        grid-template-columns: auto auto;
+        flex: 0 0 auto;
+        border: 1px solid var(--line);
+        background: var(--paper);
+      }
+
+      .sidebar-note {
+        display: none;
+      }
+
+      .mobile-title {
+        display: block;
+        padding-bottom: var(--space-4);
+        font-weight: 900;
+      }
+    }
+
+    @media (max-width: 980px) {
+      main {
+        padding: var(--space-4);
+      }
+
+      .hero,
+      .two-col,
+      .grid-2,
+      .grid-3,
+      .company-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow-step:not(:last-child)::after {
+        display: none;
+      }
+
+      h1 {
+        font-size: 2.8rem;
+      }
+    }
+
+    @media (max-width: 720px) {
+      aside {
+        padding: var(--space-4);
+      }
+
+      main {
+        padding: var(--space-3);
+      }
+
+      section,
+      .hero {
+        padding: var(--space-4);
+      }
+
+      h1 {
+        font-size: 2.2rem;
+      }
+
+      h2 {
+        font-size: 1.6rem;
+      }
+
+      .kpi-grid,
+      .flow,
+      .score-pair {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head,
+      .company-head,
+      .evidence-row {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-table {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .chart-table thead {
+        display: none;
+      }
+
+      .chart-table,
+      .chart-table tbody,
+      .chart-table tr,
+      .chart-table td {
+        white-space: normal;
+      }
+
+      .chart-table tbody,
+      .chart-table tr,
+      .chart-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .chart-table tr {
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .chart-table tr:last-child {
+        border-bottom: 0;
+      }
+
+      .chart-table td {
+        padding: 7px 0;
+        border-bottom: 0;
+      }
+
+      .chart-table td.num {
+        text-align: left;
+      }
+
+      .bar-cell {
+        min-width: 0;
+      }
+
+      .scatter {
+        height: 340px;
+      }
+
+      .point {
+        min-width: 36px;
+        height: 28px;
+        font-size: 0.68rem;
+      }
+
+      .metric {
+        grid-template-columns: 1fr;
+      }
+
+      .metric strong {
+        text-align: left;
+      }
+    }
+
+    @media print {
+      body {
+        background: var(--paper);
+      }
+
+      .layout {
+        display: block;
+      }
+
+      aside {
+        display: none;
+      }
+
+      main {
+        padding: 0;
+      }
+
+      section,
+      .hero,
+      .company-card,
+      .mini-panel,
+      .evidence-row {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+
+      a {
+        color: var(--ink);
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <style>
+    .ai-portal-ribbon{position:sticky;top:0;z-index:9999;display:flex;justify-content:center;padding:8px 12px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(20,32,29,.12);backdrop-filter:blur(12px)}
+    .ai-portal-ribbon a{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:6px 12px;border-radius:8px;background:#167a68;color:#fff!important;text-decoration:none!important;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;box-shadow:0 8px 18px rgba(22,122,104,.18)}
+    .ai-portal-ribbon a:hover{transform:translateY(-1px)}
+  </style>
+  <div class="ai-portal-ribbon"><a href="../index.html">返回 AI 基建 8 个瓶颈研究首页</a></div>
+  <div class="layout">
+    <aside aria-label="报告导航">
+      <div class="mobile-title">HBM 测试瓶颈报告</div>
+      <div class="brand">
+        <div class="brand-mark">HBM</div>
+        <strong>KGD/KGS/KGSD Test Throughput</strong>
+        <span>路线稀缺性优先，股票可表达性次之</span>
+        <span class="meta-line">As of 2026-07-02</span>
+      </div>
+      <nav>
+        <a href="#summary"><span class="index">01</span><span>结论摘要</span></a>
+        <a href="#bottleneck"><span class="index">02</span><span>瓶颈机制</span></a>
+        <a href="#route-map"><span class="index">03</span><span>路线图谱</span></a>
+        <a href="#scores"><span class="index">04</span><span>双轴评分</span></a>
+        <a href="#companies"><span class="index">05</span><span>公司详情</span></a>
+        <a href="#orders"><span class="index">06</span><span>订单量产</span></a>
+        <a href="#demotions"><span class="index">07</span><span>降级与代理</span></a>
+        <a href="#gaps"><span class="index">08</span><span>证据缺口</span></a>
+        <a href="#sources"><span class="index">09</span><span>来源索引</span></a>
+      </nav>
+      <div class="sidebar-note">
+        本报告是研究筛选，不包含买卖、仓位、入场或退出建议。A/B/C/D 代表研究优先级与证据强度，不是交易评级。
+      </div>
+    </aside>
+
+    <main>
+      <div class="page">
+        <header id="summary" class="hero">
+          <div>
+            <div class="eyebrow"><span class="dot"></span><span>Route scarcity first</span><span>US-listed stock view</span></div>
+            <h1>HBM 测试吞吐卡点与候选股票报告</h1>
+            <p class="lead">
+              当前判断：HBM3E/HBM4 进入更高堆叠、更高功耗、更高封装价值阶段后，测试不再只是出货前的质检环节，而是决定良率、交付节奏和供应商资格的路线门。最值得区分的是两条轴：谁能卡住路线，和谁能被股票市场较干净地表达。
+            </p>
+            <div class="kpi-grid" aria-label="关键数字">
+              <div class="kpi">
+                <span>最干净美股表达</span>
+                <b>MU</b>
+                <span>HBM4 量产与 NVIDIA Vera Rubin 路线证明</span>
+              </div>
+              <div class="kpi">
+                <span>设备侧美股研究池</span>
+                <b>5</b>
+                <span>CAMT / TER / FORM / ONTO / COHU</span>
+              </div>
+              <div class="kpi">
+                <span>最强路线节点</span>
+                <b>91</b>
+                <span>SK hynix 路线稀缺分，非美股主表达</span>
+              </div>
+              <div class="kpi">
+                <span>硬订单/量产证据</span>
+                <b>4</b>
+                <span>MU、CAMT、ONTO、COHU 最清晰</span>
+              </div>
+            </div>
+          </div>
+          <div class="verdict">
+            <div class="verdict-box">
+              <strong>一句话结论</strong>
+              <span>路线最强的是 HBM 供应商和资格门，股票最清楚的是 MU；测试设备侧需要优先看 CAMT、TER、FORM、ONTO、COHU，而不是泛化到所有先进封装设备。</span>
+            </div>
+            <div class="verdict-box">
+              <strong>为什么不是单看订单金额</strong>
+              <span>KGD/KGS/KGSD 的瓶颈来自测试插入点增加、并行度、供电/热控制、接触可靠性和 handler/prober OEE。订单能证明商业化，但路线稀缺还要看替代难度与客户资格门。</span>
+            </div>
+            <div class="verdict-box">
+              <strong>最大待验证点</strong>
+              <span>内存厂 test capex 如何在 ATE、probe card、handler/prober、burn-in、inspection 间拆分，以及实际 HBM 测试线 OEE 是否已经成为交付节奏约束。</span>
+            </div>
+          </div>
+        </header>
+
+        <section id="bottleneck">
+          <div class="section-head">
+            <div>
+              <h2>瓶颈机制：为什么 HBM 测试会变成供给路线门</h2>
+              <p>HBM 不只是 DRAM 裸片生产，最终价值来自多层 DRAM die、base die、TSV/micro-bump、2.5D integration 和客户平台认证共同形成的良品栈。越往后发现坏 die，损失越高，所以测试被迫向前移动。</p>
+            </div>
+            <span class="tag a">True bottleneck</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <div class="flow" aria-label="HBM 测试路径">
+                <div class="flow-step">
+                  <span class="num">01</span>
+                  <h4>AI 平台规格</h4>
+                  <p>NVIDIA 等客户定义带宽、功耗、容量、封装形态和合格供应商节奏。</p>
+                </div>
+                <div class="flow-step scarce">
+                  <span class="num">02</span>
+                  <h4>HBM 产能与资格</h4>
+                  <p>SK hynix、Micron、Samsung 控制 HBM die/stack 产出；资格门决定能否进平台。</p>
+                </div>
+                <div class="flow-step scarce">
+                  <span class="num">03</span>
+                  <h4>KGD wafer sort</h4>
+                  <p>DRAM die 在 wafer 阶段做已知良品筛选，关键是并行度、速度、供电和修复覆盖。</p>
+                </div>
+                <div class="flow-step scarce">
+                  <span class="num">04</span>
+                  <h4>KGS/KGSD stack test</h4>
+                  <p>堆叠后仍要确认 known-good-stack；post-singulated stack test 需要 handler、carrier 和主动热控。</p>
+                </div>
+                <div class="flow-step">
+                  <span class="num">05</span>
+                  <h4>2.5D 集成</h4>
+                  <p>HBM 进入 CoWoS/I-Cube/OSAT 或 foundry integration，坏栈会放大封装损失。</p>
+                </div>
+                <div class="flow-step">
+                  <span class="num">06</span>
+                  <h4>系统级验证</h4>
+                  <p>最终 AI 加速器、板级与机柜交付验证，决定客户产能释放节奏。</p>
+                </div>
+              </div>
+            </div>
+            <div class="metric-list">
+              <div class="mini-panel">
+                <h3>卡住吞吐的变量</h3>
+                <div class="metric"><span>ATE 并行测试位点</span><div class="meter"><span style="--value: 92"></span></div><strong>高</strong></div>
+                <div class="metric"><span>高频信号完整性</span><div class="meter"><span style="--value: 88"></span></div><strong>高</strong></div>
+                <div class="metric"><span>HBM stack 供电/热</span><div class="meter"><span style="--value: 84"></span></div><strong>高</strong></div>
+                <div class="metric"><span>probe/contact 寿命</span><div class="meter"><span style="--value: 82"></span></div><strong>高</strong></div>
+                <div class="metric"><span>handler/prober OEE</span><div class="meter"><span style="--value: 78"></span></div><strong>中高</strong></div>
+              </div>
+              <div class="note">
+                Semiconductor Engineering 的技术报道指出，HBM 测试正在左移，post-singulated stack test 需要 die carrier、loader/unloader、stack handler 和主动热控配合，且要发展成高量产解决方案。FormFactor 的 KGD/KGSD 技术材料也把高速度、高并行、micro-bump/probe 接触和宽温度范围列为核心挑战。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="route-map">
+          <div class="section-head">
+            <div>
+              <h2>路线图谱：先找谁卡住路线，再找股票表达</h2>
+              <p>这里的“路线稀缺性”不是市值或涨跌幅，而是公司是否定义、约束、认证或绕开 HBM 测试瓶颈。</p>
+            </div>
+            <span class="tag b">Role complete</span>
+          </div>
+          <div class="grid-3">
+            <div class="mini-panel">
+              <h3>路线设定与资格门</h3>
+              <p>NVIDIA 定义平台规格和供应商认证压力；SK hynix、Micron、Samsung 控制 HBM 产能和内部测试路线。</p>
+              <div class="pill-row"><span class="ticker">NVDA</span><span class="ticker">MU</span><span class="ticker">000660.KS</span><span class="ticker">005930.KS</span></div>
+            </div>
+            <div class="mini-panel">
+              <h3>ATE / Probe / Handler</h3>
+              <p>Teradyne、Advantest 处在 memory ATE；FormFactor 处在 probe/contact；Cohu/TSE 处在 handler、inspection 或 OEE 相关层。</p>
+              <div class="pill-row"><span class="ticker">TER</span><span class="ticker">FORM</span><span class="ticker">COHU</span><span class="ticker">6857.T</span></div>
+            </div>
+            <div class="mini-panel">
+              <h3>检测量测与封装代理</h3>
+              <p>Camtek、Onto、Cohu 的订单证据强，但多为 HBM inspection/metrology。Amkor、Aehr 是可跟踪代理，不是当前瓶颈核心。</p>
+              <div class="pill-row"><span class="ticker">CAMT</span><span class="ticker">ONTO</span><span class="ticker">AMKR</span><span class="ticker">AEHR</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="scores">
+          <div class="section-head">
+            <div>
+              <h2>双轴评分：路线稀缺性 vs 股票可表达性</h2>
+              <p>左图把路线分和股票分拆开看。右侧排名表是报告的核心排序；NVIDIA 路线分很高，但股票表达不纯，Advantest 路线很强但非美股主上市。</p>
+            </div>
+            <span class="tag ghost">Scores are research tiers</span>
+          </div>
+          <div class="two-col">
+            <div class="scatter-wrap">
+              <div class="scatter" role="img" aria-label="路线稀缺性与股票可表达性散点图">
+                <span class="point global" style="--x: 77; --y: 91">SKHY</span>
+                <span class="point proxy" style="--x: 63; --y: 89">NVDA</span>
+                <span class="point us" style="--x: 88; --y: 85">MU</span>
+                <span class="point global" style="--x: 62; --y: 82">SMSN</span>
+                <span class="point global" style="--x: 67; --y: 81">ATE</span>
+                <span class="point us" style="--x: 73; --y: 78">TER</span>
+                <span class="point us" style="--x: 73; --y: 75">FORM</span>
+                <span class="point us" style="--x: 79; --y: 64">CAMT</span>
+                <span class="point us" style="--x: 71; --y: 64">ONTO</span>
+                <span class="point us" style="--x: 71; --y: 62">COHU</span>
+                <span class="point watch" style="--x: 31; --y: 52">TSE</span>
+                <span class="point proxy" style="--x: 47; --y: 44">AMKR</span>
+                <span class="point proxy" style="--x: 42; --y: 42">AEHR</span>
+              </div>
+              <div class="legend">
+                <span><i class="swatch"></i>美股直接或较干净表达</span>
+                <span><i class="swatch proxy"></i>代理/稀释表达</span>
+                <span><i class="swatch global"></i>全球高稀缺但难投资</span>
+                <span><i class="swatch watch"></i>证据待补</span>
+              </div>
+            </div>
+            <div class="mini-panel">
+              <h3>股票候选排名</h3>
+              <table class="chart-table">
+                <thead>
+                  <tr><th>公司</th><th>Tier</th><th class="num">股票分</th><th>理由</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="ticker">MU</span></td><td><span class="tag a">A</span></td><td class="num">88</td><td>美股直连 HBM4 量产与客户平台。</td></tr>
+                  <tr><td><span class="ticker">CAMT</span></td><td><span class="tag b">B</span></td><td class="num">79</td><td>HBM/OSAT inspection 订单证据硬。</td></tr>
+                  <tr><td><span class="ticker">TER</span></td><td><span class="tag b">B</span></td><td class="num">73</td><td>HBM ATE 产品映射强。</td></tr>
+                  <tr><td><span class="ticker">FORM</span></td><td><span class="tag b">B</span></td><td class="num">73</td><td>probe/contact 与 KGD/KGSD 直接相关。</td></tr>
+                  <tr><td><span class="ticker">ONTO</span></td><td><span class="tag b">B</span></td><td class="num">71</td><td>HBM4 inspection/metrology 选择。</td></tr>
+                  <tr><td><span class="ticker">COHU</span></td><td><span class="tag b">B</span></td><td class="num">71</td><td>Neon HBM inspection 与 handler 管线。</td></tr>
+                  <tr><td><span class="ticker">NVDA</span></td><td><span class="tag c">C</span></td><td class="num">63</td><td>路线门很强，但瓶颈表达太稀释。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mini-panel" style="margin-top: var(--space-5);">
+            <h3>路线排名与股票排名对照</h3>
+            <table class="chart-table">
+              <thead>
+                <tr>
+                  <th>公司</th>
+                  <th>角色</th>
+                  <th>路线 Tier</th>
+                  <th class="bar-cell">路线分</th>
+                  <th>股票 Tier</th>
+                  <th class="bar-cell">股票分</th>
+                  <th>一句话解释</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>SK hynix</td><td>capacity controller</td><td><span class="tag a">A</span></td><td><div class="scorebar"><span class="track"><span class="fill" style="--value: 91"></span></span><strong>91</strong></div></td><td><span class="tag c">C</span></td><td><div class="scorebar stock"><span class="track"><span class="fill" style="--value: 77"></span></span><strong>77</strong></div></td><td>高稀缺，但非美股主表达。</td></tr>
+                <tr><td>NVIDIA</td><td>qualification gatekeeper</td><td><span class="tag a">A</span></td><td><div class="scorebar"><span class="track"><span class="fill" style="--value: 89"></span></span><strong>89</strong></div></td><td><span class="tag c">C</span></td><td><div class="scorebar stock"><span class="track"><span class="fill" style="--value: 63"></span></span><strong>63</strong></div></td><td>定义路线，不直接捕获测试工具经济。</td></tr>
+                <tr><td>Micron</td><td>capacity controller</td><td><span class="tag a">A</span></td><td><div class="scorebar"><span class="track"><span class="fill" style="--value: 85"></span></span><strong>85</strong></div></td><td><span class="tag a">A</span></td><td><div class="scorebar stock"><span class="track"><span class="fill" style="--value: 88"></span></span><strong>88</strong></div></td><td>美股直连 HBM 供给与量产。</td></tr>
+                <tr><td>Advantest</td><td>critical equipment</td><td><span class="tag a">A</span></td><td><div class="scorebar"><span class="track"><span class="fill" style="--value: 81"></span></span><strong>81</strong></div></td><td><span class="tag c">C</span></td><td><div class="scorebar stock"><span class="track"><span class="fill" style="--value: 67"></span></span><strong>67</strong></div></td><td>核心 memory ATE，上市路径不是 US-first。</td></tr>
+                <tr><td>Teradyne</td><td>critical equipment</td><td><span class="tag b">B</span></td><td><div class="scorebar"><span class="track"><span class="fill" style="--value: 78"></span></span><strong>78</strong></div></td><td><span class="tag b">B</span></td><td><div class="scorebar stock"><span class="track"><span class="fill" style="--value: 73"></span></span><strong>73</strong></div></td><td>Magnum 7H 直连 HBM test insertion。</td></tr>
+                <tr><td>FormFactor</td><td>yield gate</td><td><span class="tag b">B</span></td><td><div class="scorebar"><span class="track"><span class="fill" style="--value: 75"></span></span><strong>75</strong></div></td><td><span class="tag b">B</span></td><td><div class="scorebar stock"><span class="track"><span class="fill" style="--value: 73"></span></span><strong>73</strong></div></td><td>probe card 是吞吐/接触可靠性关键件。</td></tr>
+                <tr><td>Camtek</td><td>yield gate</td><td><span class="tag b">B</span></td><td><div class="scorebar"><span class="track"><span class="fill" style="--value: 64"></span></span><strong>64</strong></div></td><td><span class="tag b">B</span></td><td><div class="scorebar stock"><span class="track"><span class="fill" style="--value: 79"></span></span><strong>79</strong></div></td><td>订单硬，但偏 inspection/metrology。</td></tr>
+                <tr><td>Onto</td><td>yield gate</td><td><span class="tag b">B</span></td><td><div class="scorebar"><span class="track"><span class="fill" style="--value: 64"></span></span><strong>64</strong></div></td><td><span class="tag b">B</span></td><td><div class="scorebar stock"><span class="track"><span class="fill" style="--value: 71"></span></span><strong>71</strong></div></td><td>HBM4 inspection 订单承诺明确。</td></tr>
+                <tr><td>Cohu</td><td>yield gate</td><td><span class="tag b">B</span></td><td><div class="scorebar"><span class="track"><span class="fill" style="--value: 62"></span></span><strong>62</strong></div></td><td><span class="tag b">B</span></td><td><div class="scorebar stock"><span class="track"><span class="fill" style="--value: 71"></span></span><strong>71</strong></div></td><td>HBM inspection 已可见，handler/OEE 待补。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="companies">
+          <div class="section-head">
+            <div>
+              <h2>公司详情：每只股票到底做什么</h2>
+              <p>下面按股票研究优先级和路线重要性合并排序。重点是“它卡在哪一层、证据是什么、还缺什么”。</p>
+            </div>
+            <span class="tag b">Company cards</span>
+          </div>
+          <div class="company-grid">
+            <article class="company-card">
+              <div class="company-head">
+                <div><small>Direct HBM producer</small><h3>Micron Technology</h3></div>
+                <span class="ticker">MU</span>
+              </div>
+              <div class="score-pair"><div class="score-box"><b>85</b><span>路线分 A</span></div><div class="score-box"><b>88</b><span>股票分 A</span></div></div>
+              <p>做什么：HBM4/HBM4E 与数据中心内存供应商。它不是外部测试设备公司，但控制自己的 HBM 产能、测试要求和良品栈交付，因此 KGD/KGS/KGSD 吞吐会直接影响产能释放。</p>
+              <p>订单/量产：披露 HBM4 进入 high-volume production，设计用于 NVIDIA Vera Rubin；Fiscal Q3 2026 也有 HBM4 lead customer platform 相关披露。</p>
+              <p>缺口：没有披露 KGD/KGS/KGSD 的设备供应商拆分，也没有把 ATE/probe/handler capex 单列。</p>
+            </article>
+
+            <article class="company-card">
+              <div class="company-head">
+                <div><small>Inspection / metrology</small><h3>Camtek</h3></div>
+                <span class="ticker">CAMT</span>
+              </div>
+              <div class="score-pair"><div class="score-box"><b>64</b><span>路线分 B</span></div><div class="score-box"><b>79</b><span>股票分 B</span></div></div>
+              <p>做什么：先进封装与 HBM inspection/metrology 设备供应商，Hawk 系统用于高要求的 HBM 制造检测量测。</p>
+              <p>订单/量产：2026 年 6 月公告超过 1.05 亿美元多系统订单，包括 5500 万美元 tier-1 OSAT AI 应用订单，以及来自 leading HBM player 的超过 5000 万美元 Hawk 订单，预计 2027 年交付。</p>
+              <p>缺口：客户未具名，具体插入工艺、验收节奏和后续 repeat order 需要跟踪。</p>
+            </article>
+
+            <article class="company-card">
+              <div class="company-head">
+                <div><small>Memory ATE</small><h3>Teradyne</h3></div>
+                <span class="ticker">TER</span>
+              </div>
+              <div class="score-pair"><div class="score-box"><b>78</b><span>路线分 B</span></div><div class="score-box"><b>73</b><span>股票分 B</span></div></div>
+              <p>做什么：半导体自动测试设备供应商。Magnum 7H 是面向 HBM 的 memory tester，覆盖 base die wafer test、pre-singulated HBM test 和 post-singulated HBM test。</p>
+              <p>订单/量产：Q1 2026 披露总收入 12.82 亿美元，其中 Semiconductor Test 11.11 亿美元，并称约 70% 收入与 AI-related demand 相关。</p>
+              <p>缺口：缺少明确的 HBM 客户名称、Magnum 7H 订单金额或 HBM-only revenue split；Advantest 是主要竞争/替代路径。</p>
+            </article>
+
+            <article class="company-card">
+              <div class="company-head">
+                <div><small>Probe card / contact</small><h3>FormFactor</h3></div>
+                <span class="ticker">FORM</span>
+              </div>
+              <div class="score-pair"><div class="score-box"><b>75</b><span>路线分 B</span></div><div class="score-box"><b>73</b><span>股票分 B</span></div></div>
+              <p>做什么：probe card、test interface 和 cryogenic/wafer probe 相关供应商。HBM KGD/KGS/KGSD 的高频、细间距、高并行和 micro-bump/contact 可靠性都落在这类产品上。</p>
+              <p>订单/量产：Q1 2026 收入 2.261 亿美元，披露 record DRAM revenue，增长由 HBM 应用需求推动；技术材料展示了 KGD/KGSD probe 解决方案。</p>
+              <p>缺口：没有披露 HBM 专项收入、客户名称或订单金额；Technoprobe、MJC、JEM 等全球 probe card 供应商需要补充比较。</p>
+            </article>
+
+            <article class="company-card">
+              <div class="company-head">
+                <div><small>HBM4 inspection</small><h3>Onto Innovation</h3></div>
+                <span class="ticker">ONTO</span>
+              </div>
+              <div class="score-pair"><div class="score-box"><b>64</b><span>路线分 B</span></div><div class="score-box"><b>71</b><span>股票分 B</span></div></div>
+              <p>做什么：process control、inspection/metrology 供应商。Dragonfly G5 和 3Di technology 切入 HBM4 2D/3D inspection。</p>
+              <p>订单/量产：2026 年 3 月公告，leading HBM manufacturer 在 HBM4 ramp 评估后选择 Dragonfly G5 和 3Di，并给出 double-digit order commitments。</p>
+              <p>缺口：客户身份、订单金额、每台收入和后续量产节奏未完全公开；业务较宽，HBM revenue purity 中等。</p>
+            </article>
+
+            <article class="company-card">
+              <div class="company-head">
+                <div><small>Handler / inspection</small><h3>Cohu</h3></div>
+                <span class="ticker">COHU</span>
+              </div>
+              <div class="score-pair"><div class="score-box"><b>62</b><span>路线分 B</span></div><div class="score-box"><b>71</b><span>股票分 B</span></div></div>
+              <p>做什么：test automation、handlers、contactors、inspection/metrology 和 yield analytics。HBM 相关点包括 Neon inspection、active thermal handler，以及后续 HPC/test handler 机会。</p>
+              <p>订单/量产：Q1 2026 投资者材料披露 Neon HBM inspection，供应给 world-leading HBM memory manufacturer，并预计 2026 年 Neon HBM revenue 约 2000 万美元。</p>
+              <p>缺口：Neon 是 inspection 路径，handler/OEE 的直接 HBM 客户和 KGS/KGSD 产线 OEE 证据仍不足。</p>
+            </article>
+
+            <article class="company-card">
+              <div class="company-head">
+                <div><small>Route setter</small><h3>NVIDIA</h3></div>
+                <span class="ticker">NVDA</span>
+              </div>
+              <div class="score-pair"><div class="score-box"><b>89</b><span>路线分 A</span></div><div class="score-box"><b>63</b><span>股票分 C</span></div></div>
+              <p>做什么：AI 平台路线设定者和 HBM 供应商资格门。Vera Rubin 等平台指定 HBM4 带宽、容量、功耗和供应节奏，间接拉动 HBM 测试强度。</p>
+              <p>订单/量产：NVIDIA 平台规格本身是需求与资格门证据；Micron 的 HBM4 for NVIDIA Vera Rubin 是供应链交叉验证。</p>
+              <p>缺口：NVDA 股票太大，测试吞吐只是供应链变量之一，不能当作 ATE/probe/handler 经济的纯表达。</p>
+            </article>
+
+            <article class="company-card">
+              <div class="company-head">
+                <div><small>Global ATE leader</small><h3>Advantest</h3></div>
+                <span class="ticker">6857.T</span>
+              </div>
+              <div class="score-pair"><div class="score-box"><b>81</b><span>路线分 A</span></div><div class="score-box"><b>67</b><span>股票分 C</span></div></div>
+              <p>做什么：全球半导体测试设备供应商，memory tester 是 HBM KGD/KGS/KGSD 吞吐的核心节点之一。</p>
+              <p>订单/量产：FY2025 和相关材料显示 high-performance DRAM/HBM tester demand 强，但本轮 quick screen 没有拿到具名 HBM 客户订单。</p>
+              <p>缺口：非美股主上市，ADR/流动性与当前估值快照待核；还要验证 HBM4/HBM4E ATE 份额与客户。</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="orders">
+          <div class="section-head">
+            <div>
+              <h2>订单、量产与财务证据</h2>
+              <p>这一段只放与分析直接相关的强证据。能证明“路线存在”的，不一定能证明“股票经济捕获”；因此表格区分了订单、产品映射、财务映射和缺口。</p>
+            </div>
+            <span class="tag a">Evidence ledger</span>
+          </div>
+          <div class="evidence-grid">
+            <div class="evidence-row">
+              <strong>Micron HBM4 量产</strong>
+              <p>HBM4 36GB 12H 进入 high-volume production，面向 NVIDIA Vera Rubin；这是 MU 作为美股直接 HBM 产能表达的核心证据。</p>
+              <a class="source-link" href="https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin">来源</a>
+            </div>
+            <div class="evidence-row">
+              <strong>Camtek 超 1.05 亿美元订单</strong>
+              <p>包括 5500 万美元 tier-1 OSAT 订单和超过 5000 万美元 leading HBM player 的 Hawk 系统订单，预计 2027 年交付。</p>
+              <a class="source-link" href="https://www.camtek.com/news-and-events/camtek-receives-over-105-million-multi-system-orders-from-a-tier-1-osat-and-a-leading-hbm-manufacturer/">来源</a>
+            </div>
+            <div class="evidence-row">
+              <strong>Onto HBM4 inspection 选择</strong>
+              <p>leading HBM manufacturer 在 HBM4 ramp 评估后选择 Dragonfly G5 与 3Di，披露 double-digit order commitments。</p>
+              <a class="source-link" href="https://investors.ontoinnovation.com/news/news-details/2026/Onto-Innovation-Launches-Dragonfly-G5-Inspection-System/default.aspx">来源</a>
+            </div>
+            <div class="evidence-row">
+              <strong>Cohu Neon HBM revenue</strong>
+              <p>Q1 2026 材料显示 Neon HBM inspection 供应给 world-leading HBM memory manufacturer，2026 年 HBM revenue 预期约 2000 万美元。</p>
+              <a class="source-link" href="https://ir.cohu.com/static-files/5bb7aa77-7444-4fd2-9917-dade31fd5925">来源</a>
+            </div>
+            <div class="evidence-row">
+              <strong>Teradyne Magnum 7H 产品映射</strong>
+              <p>覆盖 HBM base die wafer test、pre-singulated HBM test 和 post-singulated HBM test，直接对应本报告的 ATE 吞吐层。</p>
+              <a class="source-link" href="https://www.teradyne.com/products/magnum-7h/">来源</a>
+            </div>
+            <div class="evidence-row">
+              <strong>FormFactor DRAM/HBM demand</strong>
+              <p>Q1 2026 披露 record DRAM revenue with increased demand in HBM applications；KGD/KGSD 技术材料支持其 probe/contact 映射。</p>
+              <a class="source-link" href="https://investors.formfactor.com/news-releases/news-release-details/formfactor-inc-reports-2026-first-quarter-results/">来源</a>
+            </div>
+          </div>
+
+          <div class="timeline" style="margin-top: var(--space-5);">
+            <div class="timeline-item">
+              <time>2026-03</time>
+              <h4>HBM4 量产与 HBM4 inspection 选择开始落地</h4>
+              <p>Micron HBM4 for NVIDIA Vera Rubin 与 Onto Dragonfly G5/3Di selection 是上半年最硬的路线证据。</p>
+            </div>
+            <div class="timeline-item">
+              <time>2026-04</time>
+              <h4>设备/测试公司披露 AI 与 HBM 相关收入路径</h4>
+              <p>Teradyne、FormFactor、Cohu 的 Q1 2026 材料都显示 AI/HBM 相关需求进入收入或订单叙事。</p>
+            </div>
+            <div class="timeline-item">
+              <time>2026-06</time>
+              <h4>Camtek 公告 HBM 与 OSAT 大额订单</h4>
+              <p>超过 1.05 亿美元订单给了美股可表达性最强的一组 inspection/metrology 证据。</p>
+            </div>
+            <div class="timeline-item">
+              <time>2027</time>
+              <h4>订单转收入与 repeat order 是下一关</h4>
+              <p>CAMT 的 2027 交付、ONTO 的 shipment timing、COHU 的 Neon/HPC 转化、TER/FORM 的客户披露，是后续升级或降级核心。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="demotions">
+          <div class="section-head">
+            <div>
+              <h2>为什么一些熟悉名字被降级</h2>
+              <p>泛半导体设备、先进封装、OSAT 都可能受益，但这次筛选只追问“谁卡住 HBM KGD/KGS/KGSD test throughput”。不在瓶颈上，就不能强行排前面。</p>
+            </div>
+            <span class="tag c">Demoted context</span>
+          </div>
+          <div class="grid-2">
+            <div class="mini-panel">
+              <h3>降级为上下文</h3>
+              <ul class="risk-list">
+                <li>AMAT：晶圆设备太宽，本轮没有直接 KGD/KGS/KGSD ATE/probe/handler route control。</li>
+                <li>KLAC：process control 很重要，但没有找到比 CAMT/ONTO/COHU 更硬的 HBM-specific order。</li>
+                <li>KLIC / BESI：更偏 TCB、hybrid bonding、assembly capex，不是这条测试吞吐瓶颈。</li>
+                <li>ASX / AMKR：OSAT proxy 有意义，但 HBM KGS 多发生在内存供应商上游。</li>
+              </ul>
+            </div>
+            <div class="mini-panel">
+              <h3>全球补充池</h3>
+              <ul class="check-list">
+                <li>Technoprobe、MJC、JEM：probe card / probe interface 需要单独深挖。</li>
+                <li>LEENO、ISC：socket、test interface、contact 可能解释部分 OEE。</li>
+                <li>TSE、AMT、Spirox：handler、die carrier、prober/OEE 是下一轮最值得拆的子瓶颈。</li>
+                <li>Tokyo Seimitsu / Accretech：wafer prober 与 handling context，需补 HBM-specific proof。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="gaps">
+          <div class="section-head">
+            <div>
+              <h2>证据缺口与下一步尽调</h2>
+              <p>当前报告足够形成研究池，但还不够做单家公司深度判断。升级 A/B 档必须补客户、订单、收入拆分和替代路径。</p>
+            </div>
+            <span class="tag d">Do not skip</span>
+          </div>
+          <div class="grid-2">
+            <div class="mini-panel">
+              <h3>需要补的硬证据</h3>
+              <ul class="risk-list">
+                <li>SK hynix / Micron / Samsung 的 test capex 在 ATE、probe card、handler、burn-in、inspection 的拆分。</li>
+                <li>Teradyne、FormFactor、Advantest、Cohu handler 的 named customer/order proof。</li>
+                <li>实际 HBM 测试线 OEE：handler uptime、jam rate、site utilization、temperature control cycle time。</li>
+                <li>全球 probe/socket/handler 供应商份额与客户 qualification。</li>
+                <li>非美股高稀缺节点的 ADR、流动性、估值和交易可行性。</li>
+              </ul>
+            </div>
+            <div class="mini-panel">
+              <h3>优先阅读顺序</h3>
+              <ul class="check-list">
+                <li>先读 MU / TER / FORM / CAMT / ONTO / COHU 最新 transcript 和 10-Q/20-F。</li>
+                <li>交叉比对内存厂 capex 与设备商订单措辞，找同一 ramp 的时间线。</li>
+                <li>把 handler/prober/socket 单独开一轮子筛选，重点查 TSE、AMT、Cohu、Advantest handler、Spirox。</li>
+                <li>对 CAMT/ONTO/COHU 区分 inspection/metrology 与真正 ATE/probe/handler OEE，不要混成一个故事。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="sources">
+          <div class="section-head">
+            <div>
+              <h2>来源索引</h2>
+              <p>报告使用官方 IR、产品页、财报材料和专业行业媒体。社媒和论坛没有用于 A/B 档证据。</p>
+            </div>
+            <span class="tag ghost">Primary first</span>
+          </div>
+          <ol class="source-list">
+            <li><a href="https://semiengineering.com/hbm-shifts-testing-left-to-preserve-ai-chip-yield/">Semiconductor Engineering: HBM Shifts Testing Left To Preserve AI Chip Yield</a></li>
+            <li><a href="https://www.teradyne.com/products/magnum-7h/">Teradyne: Magnum 7H HBM test platform</a></li>
+            <li><a href="https://investors.teradyne.com/news-events/press-releases/detail/440/teradyne-reports-first-quarter-2026-results">Teradyne Q1 2026 results</a></li>
+            <li><a href="https://investors.formfactor.com/news-releases/news-release-details/formfactor-inc-reports-2026-first-quarter-results/">FormFactor Q1 2026 results</a></li>
+            <li><a href="https://www.formfactor.com/blog/2024/known-good-die-test-enables-advanced-packaging-high-bandwidth-memory/">FormFactor KGD/KGSD HBM technical article</a></li>
+            <li><a href="https://www.advantest.com/en/products/semiconductor-test-system/memory/">Advantest memory test systems</a></li>
+            <li><a href="https://ir.cohu.com/static-files/5bb7aa77-7444-4fd2-9917-dade31fd5925">Cohu Q1 2026 presentation</a></li>
+            <li><a href="https://www.camtek.com/news-and-events/camtek-receives-over-105-million-multi-system-orders-from-a-tier-1-osat-and-a-leading-hbm-manufacturer/">Camtek HBM/OSAT order announcement</a></li>
+            <li><a href="https://investors.ontoinnovation.com/news/news-details/2026/Onto-Innovation-Launches-Dragonfly-G5-Inspection-System/default.aspx">Onto Innovation Dragonfly G5 HBM4 announcement</a></li>
+            <li><a href="https://investors.micron.com/news-releases/news-release-details/micron-high-volume-production-hbm4-designed-nvidia-vera-rubin">Micron HBM4 for NVIDIA Vera Rubin</a></li>
+            <li><a href="https://investors.micron.com/news-releases/news-release-details/micron-technology-inc-reports-record-results-third-quarter">Micron fiscal Q3 2026 results</a></li>
+            <li><a href="https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/">NVIDIA Vera Rubin NVL72</a></li>
+            <li><a href="https://news.skhynix.com/q1-2026-business-results/">SK hynix Q1 2026 business results</a></li>
+            <li><a href="https://news.samsung.com/global/samsung-electronics-announces-first-quarter-2026-results">Samsung Electronics Q1 2026 results</a></li>
+            <li><a href="https://www.thelec.net/news/articleView.html?idxno=11502">The Elec: TSE next-generation HBM test handler</a></li>
+          </ol>
+          <div class="footer">
+            本 HTML 报告由本地研究记录生成：`index.md`、`candidate-map.json`、`company-nodes/*.node.yml` 与 `screen-results/*.node.yml`。结论截至 2026-07-02，仅用于研究筛选。
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
